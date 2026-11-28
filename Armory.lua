@@ -1,17 +1,12 @@
 local U = select(2, ...)
-local s = U.s
 local c = U.c
 
 local hideParchment = c.private.skins.parchmentRemoverEnable
 
-local SUMMARY_CURRENCIES_DISPLAYED = 8
-
 local MAX_LINE_TABS = 10
 
-local NUM_PET_SLOTS = U.IsRetail and 5 or 4
+local NUM_PET_SLOTS = U.IsMainline and 5 or 4
 local NUM_PET_ABILITIES = 6
-
-local MAX_RAID_INFOS = 20
 
 local NUM_ACHIEVEMENTS_DISPLAYED = 15
 
@@ -25,10 +20,10 @@ local EVENTS_TO_DISPLAY = 11
 local FIND_LINES_DISPLAYED = 13
 local LOOKUP_LINES_DISPLAYED = 19
 
-local MAX_SKILLLINE_TABS = 8;
-local SPELLS_PER_PAGE = 12;
+local MAX_SKILLLINE_TABS = 8
+local SPELLS_PER_PAGE = 12
 
-local GetItemInfo = C_Item.GetItemInfo or GetItemInfo;
+local GetItemInfo = C_Item.GetItemInfo or GetItemInfo
 
 local function ColorItemBorder(b, link)
     local quality, _
@@ -79,208 +74,45 @@ local function SkinMisc()
         end
     end)
 
-    if U.IsRetail then
-        hooksecurefunc("ArmoryToggleDropDownMenu", function(level)
-            if not level then
-                level = 1
+    hooksecurefunc("ArmoryToggleDropDownMenu", function(level)
+        if not level then
+            level = 1
+        end
+
+        for i = 1, ARMORY_DROPDOWNMENU_MAXBUTTONS do
+            local buttonName = "ArmoryDropDownList"..level.."Button"..i
+            local button = _G[buttonName]
+            local check = _G[buttonName.."Check"]
+            local uncheck = _G[buttonName.."UnCheck"]
+
+            if button and not button.notCheckable then
+                uncheck:SetTexture(nil)
+
+                check:SetTexture("Interface\\Buttons\\UI-CheckBox-Check")
+                check:Size(20, 20)
+                check:SetTexCoord(0, 1, 0, 1)
             end
-
-            for i = 1, ARMORY_DROPDOWNMENU_MAXBUTTONS do
-                local buttonName = "ArmoryDropDownList"..level.."Button"..i
-                local button = _G[buttonName]
-                local check = _G[buttonName.."Check"]
-                local uncheck = _G[buttonName.."UnCheck"]
-
-                if not button.notCheckable then
-                    uncheck:SetTexture(nil)
-
-                    check:SetTexture("Interface\\Buttons\\UI-CheckBox-Check")
-                    check:Size(20, 20)
-                    check:SetTexCoord(0, 1, 0, 1)
-                end
-            end
-        end)
-    end
-end
-
-local function SkinOptionDropDownBox(f)
-    local point, relativeTo, relativePoint, x, y = f.Label:GetPoint()
-    f.Label:ClearAllPoints()
-    f.Label:SetPoint(point, relativeTo, relativePoint, x + 8, y)
-    U.SkinDropDownBox(f)
+        end
+    end)
 end
 
 local function SkinOptions()
-    local checkBoxes = {
-        ArmoryOptionsPanel.Enable,
-        ArmoryOptionsPanel.SearchAll,
-        ArmoryOptionsPanel.LastViewed,
-        ArmoryOptionsPanel.PerCharacter,
-        ArmoryOptionsPanel.ShowAltEquip,
-        ArmoryOptionsPanel.ShowUnequip,
-        ArmoryOptionsPanel.ShowEqcTooltips,
-        ArmoryOptionsPanel.PauseInCombat,
-        ArmoryOptionsPanel.PauseInInstance,
-        ArmoryOptionsPanel.ScanOnEnter,
-        ArmoryOptionsPanel.FactionFilter,
-        ArmoryOptionsPanel.ClassColors,
-        ArmoryOptionsPanel.ScaleOnMouseWheel,
-
-        ArmoryOptionsMinimapPanel.MinimapButton,
-        ArmoryOptionsMinimapPanel.GlobalMinimapButton,
-        ArmoryOptionsMinimapPanel.HideIfToolbar,
-        ArmoryOptionsMinimapPanel.GlobalPositionButton,
-
-        ArmoryOptionsModulePanel.Inventory,
-        ArmoryOptionsModulePanel.QuestLog,
-        ArmoryOptionsModulePanel.SpellBook,
-        ArmoryOptionsModulePanel.TradeSkills,
-        ArmoryOptionsModulePanel.Social,
-        ArmoryOptionsModulePanel.Sharing,
-        ArmoryOptionsModulePanel.Pets,
-        ArmoryOptionsModulePanel.Talents,
-        ArmoryOptionsModulePanel.PVP,
-        ArmoryOptionsModulePanel.Reputation,
-        ArmoryOptionsModulePanel.Raid,
-        ArmoryOptionsModulePanel.Buffs,
-
-        ArmoryOptionsSharePanel.ShareProfessions,
-        ArmoryOptionsSharePanel.ShareQuests,
-        ArmoryOptionsSharePanel.ShareCharacter,
-        ArmoryOptionsSharePanel.ShareItems,
-        ArmoryOptionsSharePanel.ShareAsAlt,
-        ArmoryOptionsSharePanel.Channel.Check,
-        ArmoryOptionsSharePanel.ShareInInstance,
-        ArmoryOptionsSharePanel.ShareInCombat,
-        ArmoryOptionsSharePanel.ShowShareMessages,
-        ArmoryOptionsSharePanel.ShareAll,
-
-        ArmoryOptionsTooltipPanel.ItemCountPerSlot,
-        ArmoryOptionsTooltipPanel.GlobalItemCount,
-        ArmoryOptionsTooltipPanel.CrossFactionItemCount,
-        ArmoryOptionsTooltipPanel.ShowItemCount,
-        ArmoryOptionsTooltipPanel.ShowItemCountTotals,
-        ArmoryOptionsTooltipPanel.ShowKnownBy,
-        ArmoryOptionsTooltipPanel.ShowHasSkill,
-        ArmoryOptionsTooltipPanel.ShowCanLearn,
-        ArmoryOptionsTooltipPanel.ShowCrafters,
-
-        ArmoryOptionsFindPanel.SearchWindow,
-        ArmoryOptionsFindPanel.SearchRealms,
-        ArmoryOptionsFindPanel.SearchExtended,
-        ArmoryOptionsFindPanel.SearchRestrictive,
-        ArmoryOptionsFindPanel.SearchAltClick,
-
-        ArmoryOptionsExpirationPanel.IgnoreAlts,
-        ArmoryOptionsExpirationPanel.CheckVisit,
-        ArmoryOptionsExpirationPanel.ExcludeVisit,
-        ArmoryOptionsExpirationPanel.LogonVisit,
-        ArmoryOptionsExpirationPanel.CheckCount,
-        ArmoryOptionsExpirationPanel.HideCount,
-        ArmoryOptionsExpirationPanel.LogonCount,
-
-        ArmoryOptionsSummaryPanel.Summary,
-        ArmoryOptionsSummaryPanel.Class,
-        ArmoryOptionsSummaryPanel.Level,
-        ArmoryOptionsSummaryPanel.Zone,
-        ArmoryOptionsSummaryPanel.XP,
-        ArmoryOptionsSummaryPanel.Played,
-        ArmoryOptionsSummaryPanel.Online,
-        ArmoryOptionsSummaryPanel.Money,
-        ArmoryOptionsSummaryPanel.RaidInfo,
-        ArmoryOptionsSummaryPanel.Quest,
-        ArmoryOptionsSummaryPanel.Expiration,
-        ArmoryOptionsSummaryPanel.TradeSkills,
-
-        ArmoryOptionsMiscPanel.LDBLabel,
-        ArmoryOptionsMiscPanel.Encoding,
-        ArmoryOptionsMiscPanel.EnhancedTips,
-        ArmoryOptionsMiscPanel.SystemWarnings
+    local panels = {
+        ArmoryOptionsPanel,
+        ArmoryOptionsMinimapPanel,
+        ArmoryOptionsModulePanel,
+        ArmoryOptionsSharePanel,
+        ArmoryOptionsTooltipPanel,
+        ArmoryOptionsFindPanel,
+        ArmoryOptionsExpirationPanel,
+        ArmoryOptionsSummaryPanel,
+        ArmoryOptionsMiscPanel
     }
-    if U.IsRetail then
-        table.insert(checkBoxes, ArmoryOptionsModulePanel.Achievements)
-        table.insert(checkBoxes, ArmoryOptionsModulePanel.Statistics)
-
-        table.insert(checkBoxes, ArmoryOptionsTooltipPanel.ShowAchievements)
-        table.insert(checkBoxes, ArmoryOptionsTooltipPanel.AchievementInProgress)
-        table.insert(checkBoxes, ArmoryOptionsTooltipPanel.ShowGems)
-
-        table.insert(checkBoxes, ArmoryOptionsModulePanel.Currency)
-        table.insert(checkBoxes, ArmoryOptionsModulePanel.Artifacts)
-
-        table.insert(checkBoxes, ArmoryOptionsSharePanel.ShareGuild)
-
-        table.insert(checkBoxes, ArmoryOptionsTooltipPanel.ShowSecondarySkillRank)
-        table.insert(checkBoxes, ArmoryOptionsTooltipPanel.ShowGearSets)
-        table.insert(checkBoxes, ArmoryOptionsTooltipPanel.ShowSkillRank)
-        table.insert(checkBoxes, ArmoryOptionsTooltipPanel.ShowQuestAlts)
-
-        table.insert(checkBoxes, ArmoryOptionsExpirationPanel.VerboseCount)
-
-        table.insert(checkBoxes, ArmoryOptionsSummaryPanel.ItemLevel)
-        table.insert(checkBoxes, ArmoryOptionsSummaryPanel.Bags)
-        table.insert(checkBoxes, ArmoryOptionsSummaryPanel.Currency)
-        table.insert(checkBoxes, ArmoryOptionsSummaryPanel.Events)
-
-        table.insert(checkBoxes, ArmoryOptionsMiscPanel.CooldownEvents)
-        table.insert(checkBoxes, ArmoryOptionsMiscPanel.CheckCooldowns)
-        table.insert(checkBoxes, ArmoryOptionsMiscPanel.EventWarnings)
-        table.insert(checkBoxes, ArmoryOptionsMiscPanel.UseEventLocalTime)
-        table.insert(checkBoxes, ArmoryOptionsMiscPanel.Overlay)
-        table.insert(checkBoxes, ArmoryOptionsMiscPanel.Maziel)
-        table.insert(checkBoxes, ArmoryOptionsMiscPanel.Collapse)
-        table.insert(checkBoxes, ArmoryOptionsMiscPanel.CheckButton)
-    else
-        table.insert(checkBoxes, ArmoryOptionsModulePanel.Skills)
-        table.insert(checkBoxes, ArmoryOptionsMiscPanel.ExtendedTradeSkills)
-    end
-    local sliders = {
-        ArmoryOptionsPanel.ScaleSlider,
-        ArmoryOptionsMinimapPanel.AngleSlider,
-        ArmoryOptionsExpirationPanel.ExpDaysSlider,
-        ArmoryOptionsSummaryPanel.DelaySlider
-    }
-    local dropDownBoxes = {
-        ArmoryOptionsFindPanelDefaultSearchType,
-        ArmoryOptionsMiscPanelWarningSound,
-    }
-    local buttons = {
-        ArmoryOptionsPanel.ResetScreen,
-        ArmoryOptionsExpirationPanel.Check
-    }
-    local editBoxes = {
-        ArmoryOptionsSharePanel.Channel.Name
-    }
-
-    for _, checkBox in ipairs(checkBoxes) do
-        U.SkinCheckBox(checkBox)
+    for _, panel in ipairs(panels) do
+        U.SkinOptionsPanel(panel)
     end
 
-    for _, slider in ipairs(sliders) do
-        U.SkinSliderFrame(slider)
-    end
-
-    for _, dropDownBox in ipairs(dropDownBoxes) do
-        SkinOptionDropDownBox(dropDownBox)
-    end
-
-    for _, button in ipairs(buttons) do
-        U.SkinButton(button)
-    end
-
-    for _, editBox in ipairs(editBoxes) do
-        U.SkinEditBox(editBox)
-        editBox:Height(editBox:GetHeight() - 5)
-    end
-
-    if U.IsRetail then
-        local currencyFrame = "ArmoryOptionsSummaryPanelCurrencyContainer"
-        for i = 1, SUMMARY_CURRENCIES_DISPLAYED do
-            U.SkinCheckBox(_G[currencyFrame.."Button"..i])
-        end
-
-        U.SkinScrollBar(_G[currencyFrame].ScrollFrame.ScrollBar)
-    end
+    U.SkinScrollBar(ArmoryOptionsSummaryPanel.CurrencyContainer.ScrollFrame.ScrollBar)
 end
 
 local function SkinTooltips()
@@ -289,8 +121,10 @@ local function SkinTooltips()
         ArmoryComparisonTooltip2,
     }
 
-    if U.IsRetail then
-        table.insert(tooltips, ArmoryConquestTooltip)
+    if U.IsMainline then
+        if ArmoryConquestTooltip then
+            table.insert(tooltips, ArmoryConquestTooltip)
+        end
         for _, tt in ipairs(tooltips) do
             U.SkinTooltip(tt)
         end
@@ -357,20 +191,19 @@ end
 
 local function SkinPaperDollTalent(suffix)
     local frame = _G["ArmoryPaperDollTalent"..(suffix or "")]
-    local point, relativeTo, relativePoint, x, y = frame:GetPoint()
     U.SkinFrame(frame)
-    if U.IsRetail then frame:SetHeight(frame:GetHeight() - 8) end
+    if U.IsMainline then frame:SetHeight(frame:GetHeight() - 8) end
     frame:Point("TOPLEFT", 51, -62)
 end
 
 local function SkinPaperDollSkills(suffix)
     local skillFrame = "ArmoryPaperDollTradeSkill"..(suffix or "")
     local talentFrame = "ArmoryPaperDollTalent"..(suffix or "")
-    local frame =  _G[skillFrame]
+    local frame = _G[skillFrame]
     local skill1 = _G[skillFrame.."Frame1"]
     local skill2 = _G[skillFrame.."Frame2"]
 
-    if U.IsRetail then
+    if U.IsMainline then
         U.SkinFrame(frame)
         frame:SetHeight(frame:GetHeight() + 8)
         frame:Point("TOPLEFT", talentFrame, "BOTTOMLEFT", 0, -3)
@@ -391,7 +224,7 @@ end
 
 local function SkinPaperDollStats()
     ArmoryAttributesFrame:StripTextures()
-    if U.IsBCC then
+    if ArmoryPlayerStatFrameLeftDropDown then
         ArmoryAttributesFrame:Point("TOPLEFT", 52, -289)
 
         U.SkinDropDownBox(ArmoryPlayerStatFrameLeftDropDown, 142)
@@ -412,7 +245,7 @@ local ResistanceCoords = {
 local function SkinResistances(frameName)
     for i = 1, 5 do
         local frame, icon, text = _G[frameName..i], _G[frameName..i]:GetRegions()
-        local point, relativeTo, relativePoint, x, y = frame:GetPoint()
+        local point, relativeTo, relativePoint = frame:GetPoint()
         frame:Size(26)
         frame:SetTemplate("Default")
 
@@ -435,22 +268,12 @@ local function SkinResistances(frameName)
     end
 end
 
-local function SkinSockets(suffix)
-    local name = "ArmorySockets"..suffix.."Frame"
-    local sockets = {
-        "Meta",
-        "Blue",
-        "Yellow",
-        "Red",
-        "Other"
-    }
-    for i = 1, #sockets do
-        local icon = _G[name..sockets[i]]
+local function SkinSockets(frame)
+    for i, socket in ipairs({ frame:GetChildren() }) do
         if i == 1 then
-            icon:Point("TOP", 3, 0)
+            socket:Point("TOP", 3, 0)
         end
-
-        CreateBackdrop(icon, "Default"):SetAllPoints()
+        CreateBackdrop(socket, "Default"):SetAllPoints()
     end
 end
 
@@ -459,15 +282,17 @@ local function SkinPaperDollInset(suffix)
 
     SkinPaperDollTalent(suffix)
     SkinPaperDollSkills(suffix)
-    if U.IsRetail then
-        SkinSockets(suffix)
 
-        if suffix == "Overlay" then
-            SkinStatDropDown(suffix.."Top")
-            SkinStatDropDown(suffix.."Bottom")
-        else
-            SkinStatDropDown(suffix)
-        end
+    local sockets = _G["ArmorySockets"..suffix.."Frame"]
+    if sockets then
+        SkinSockets(sockets)
+    end
+
+    if suffix == "Overlay" then
+        SkinStatDropDown(suffix.."Top")
+        SkinStatDropDown(suffix.."Bottom")
+    elseif U.IsRetail then
+        SkinStatDropDown(suffix)
     else
         SkinPaperDollHealth()
         SkinPaperDollStats()
@@ -486,12 +311,10 @@ local function SkinArmoryFrame()
     U.SkinFrame(ArmoryFrame)
     ArmoryFrameInset:StripTextures()
 
-    -- Portrait
     ArmoryFramePortrait:Kill()
     ArmoryFramePortraitButton:Hide()
 
-    -- Character selection
-    U.SkinNextPrevButton(ArmorySelectCharacter, true)
+    U.SkinNextPrevButton(ArmorySelectCharacter)
     ArmorySelectCharacter:ClearAllPoints()
     ArmoryFrameLeftButton:ClearAllPoints()
     ArmoryFrameRightButton:ClearAllPoints()
@@ -499,46 +322,35 @@ local function SkinArmoryFrame()
     ArmoryFrameLeftButton:Point("LEFT", ArmorySelectCharacter, "RIGHT", 4, -2)
     ArmoryFrameRightButton:Point("RIGHT", ArmoryFrameCloseButton, "LEFT", 6, -2)
 
-    -- Title and character header
-    local titleText =  ArmoryFrame.TitleText or ArmoryFrameTitleText
+    local titleText = ArmoryFrame.TitleText or ArmoryFrameTitleText
     titleText:Point("LEFT", ArmoryFrame, "LEFT", 40, 0)
     ArmoryLevelText:Point("TOP", titleText, "BOTTOM", 0, -6)
 
-    -- Bottom tabs
     for i = 1, 5 do
         U.SkinTab(_G["ArmoryFrameTab"..i])
-        if U.IsRetail and i > 1 then
+        if i > 1 then
             _G["ArmoryFrameTab"..i]:SetPoint("LEFT", _G["ArmoryFrameTab"..i-1], "RIGHT", 0, 0)
         end
     end
-    if U.IsRetail then
-        hooksecurefunc("ArmoryFrameTab_Update", function()
-            for i = 2, 5 do
-                local point, relativeTo, relativePoint, x = _G["ArmoryFrameTab"..i]:GetPoint()
-                if x ~= 0 then
-                    _G["ArmoryFrameTab"..i]:Point(point, relativeTo, relativePoint, -5, 0)
-                end
+    hooksecurefunc("ArmoryFrameTab_Update", function()
+        for i = 2, 5 do
+            local point, relativeTo, relativePoint, x = _G["ArmoryFrameTab"..i]:GetPoint()
+            if x ~= 0 then
+                _G["ArmoryFrameTab"..i]:Point(point, relativeTo, relativePoint, -5, 0)
             end
-        end)
-    end
+        end
+    end)
 
-    -- Side tabs
     for i = 1, MAX_LINE_TABS do
         local button = _G["ArmoryFrameLineTab"..i]
         local icon = button:GetNormalTexture()
         button:StripTextures()
-        if U.IsRetail then
-            button:CreateBackdrop("Default", true)
-        else
-            button:SetTemplate("Default", true)
-        end
+        button:CreateBackdrop("Default", true)
         icon:SetTexCoord(unpack(U.TexCoords))
         button:StyleButton()
         icon:SetInside()
 
-        if not U.IsRetail and i == 1 then
-            button:Point("TOPLEFT", ArmoryFrame, "TOPRIGHT", 2, -45)
-        elseif not U.IsRetail or i > 1 then
+        if i > 1 then
             local prevButton = _G["ArmoryFrameLineTab"..(i-1)]
             button:ClearAllPoints()
             button:Point("TOP", prevButton, "BOTTOM", 0, -8)
@@ -546,13 +358,11 @@ local function SkinArmoryFrame()
         CreateBackdrop(button)
     end
 
-    -- Mail
     ArmoryMailIcon:SetTexCoord(unpack(U.TexCoords))
     ArmoryMailIcon:SetInside()
     CreateBackdrop(ArmoryMailFrame):SetOutside(ArmoryMailIcon)
     ArmoryMailFrame:Point("TOPLEFT", 28, 24)
 
-    -- Resting
     ArmoryRestIcon:SetTexture("Interface\\CharacterFrame\\UI-StateIcon")
     ArmoryRestIcon:ClearAllPoints()
     ArmoryRestIcon:Point("BOTTOMLEFT", ArmoryFrame, "TOPLEFT", -8, 0)
@@ -634,8 +444,10 @@ local function SkinPaperDoll()
         "MainHandSlot",
         "SecondaryHandSlot",
     }
-    if not U.IsRetail then
+    if ArmoryRangedSlot then
         table.insert(slots, "RangedSlot")
+    end
+    if not U.IsRetail then
         ArmoryPaperDollFrame:StripTextures()
     end
 
@@ -668,6 +480,7 @@ local function SkinPaperDoll()
             button:CreateBackdrop("Default", true)
             button.icon:SetTexCoord(unpack(U.TexCoords))
             button.icon:SetInside()
+            U.KeepIconCrop(button.icon)
 
             ColorItemBorder(button, button.link)
             i = i + 1
@@ -677,67 +490,64 @@ local function SkinPaperDoll()
     SkinPaperDollInset()
 end
 
-local function SkinTalents(frameName)
+local function SkinTalentButtons(tree)
+    for _, button in ipairs(tree.buttons or {}) do
+        if not button.isSkinned then
+            button.isSkinned = true
+            button.border:SetAlpha(0)
+            if button.isMasked then
+                button.icon:RemoveMaskTexture(button.iconMask)
+            end
+            hooksecurefunc(button.icon, "AddMaskTexture", function(icon, mask) icon:RemoveMaskTexture(mask) end)
+            U.SkinIcon(button.icon, true)
+        end
+        if button.rank >= button.maxRanks then
+            button.icon.backdrop:SetBackdropBorderColor(1, 0.82, 0)
+        elseif button.rank > 0 then
+            button.icon.backdrop:SetBackdropBorderColor(0.1, 1, 0.1)
+        else
+            button.icon.backdrop:SetBackdropBorderColor(unpack(c.media.bordercolor))
+        end
+    end
+end
+
+local function SkinTalents()
     ArmoryTalentFrame:StripTextures()
 
-    if U.IsRetail then
-        ArmoryTalentFrame.bg:StripTextures()
+    if U.IsMainline then
+        hooksecurefunc("ArmoryTalentFrame_Update", function() SkinTalentButtons(ArmoryTalentFrame.Tree) end)
+        hooksecurefunc("ArmoryTalentFrame_UpdateTree", SkinTalentButtons)
 
-        local numSpecs = Armory:GetNumSpecializations()
-        for i = 1, numSpecs do
+        U.SkinTabs(ArmoryTalentFrame)
+
+        for i = 1, 4 do
             local button = ArmoryTalentFrame["specTab"..i]
             local icon = button:GetNormalTexture()
             button:StripTextures()
+            CreateBackdrop(button, "Default")
             icon:SetTexCoord(unpack(U.TexCoords))
-        end
-
-        local specFrame = ArmoryTalentFrame.Spec
-
-        specFrame:CreateBackdrop()
-        specFrame.backdrop:Point("TOPLEFT", 8, -18)
-        specFrame.backdrop:Point("BOTTOMRIGHT", 30, 18)
-        specFrame.specIcon:Size(50, 50)
-        specFrame.specIcon:Point("LEFT", Button, "LEFT", 15, 0)
-        specFrame.specIcon:SetDrawLayer("ARTWORK", 2)
-        specFrame.roleIcon:SetDrawLayer("ARTWORK", 2)
-        specFrame.ring:SetAlpha(0)
-        U.SkinIcon(specFrame.specIcon, true)
-
-        for tier = 1, MAX_TALENT_TIERS do
-            for column = 1, NUM_TALENT_COLUMNS do
-                local button = ArmoryTalentFrame.Talents["tier"..tier]["talent"..column]
-                button:StripTextures()
-                button.icon:SetTexCoord(unpack(U.TexCoords))
-                button.border:SetOutside(button.icon)
-                button.border:SetColorTexture(1, 1, 1)
-                button.border:SetDrawLayer("BACKGROUND", -1)
-            end
+            icon:SetInside()
         end
     else
-        frameName = frameName or "ArmoryTalentFrame"
-        if frameName == "ArmoryTalentFrame" then
-            for i=1, (ARMORY_MAX_TALENT_TABS or MAX_TALENT_TABS) do
-                U.SkinTab(_G["ArmoryTalentFrameTab"..i])
-            end
-            ArmoryTalentFrameTab1:Point("TOPLEFT", 12, -49)
+        for i = 1, MAX_TALENT_TABS do
+            U.SkinTab(_G["ArmoryTalentFrameTab"..i])
         end
+        ArmoryTalentFrameTab1:Point("TOPLEFT", 12, -49)
 
-        local scrollFrame = _G[frameName.."ScrollFrame"]
-        local scrollBar = _G[frameName.."ScrollFrameScrollBar"]
+        local scrollFrame = ArmoryTalentFrameScrollFrame
+        local scrollBar = ArmoryTalentFrameScrollFrameScrollBar
 
         scrollFrame:StripTextures()
         scrollFrame:CreateBackdrop("Default")
 
         U.SkinScrollBar(scrollBar)
         scrollBar:Point("TOPLEFT", scrollFrame, "TOPRIGHT", 10, -16)
- 
-        if U.IsBCC then
-            ArmoryTalentFrameTalentPointsText:Point("BOTTOMRIGHT", ArmoryTalentFrame, "BOTTOMLEFT", 220, 84)
-        end
 
-        for i = 1, (ARMORY_MAX_NUM_TALENTS or MAX_NUM_TALENTS) do
-            local talent = _G[frameName.."Talent"..i]
-            local icon = _G[frameName.."Talent"..i.."IconTexture"]
+        ArmoryTalentFrameTalentPointsText:Point("BOTTOMRIGHT", ArmoryTalentFrame, "BOTTOMLEFT", 220, 84)
+
+        for i = 1, MAX_NUM_TALENTS do
+            local talent = _G["ArmoryTalentFrameTalent"..i]
+            local icon = _G["ArmoryTalentFrameTalent"..i.."IconTexture"]
 
             if talent then
                 talent:StripTextures()
@@ -753,7 +563,7 @@ local function SkinTalents(frameName)
 end
 
 local function SkinPets()
-    if U.IsRetail then
+    if U.IsMainline then
         ArmoryPetFramePetInfo:Point("TOPLEFT", 20, -40)
         ArmoryPetFrameSelectedPetIcon:Size(36, 36)
         ArmoryPetFrameSelectedPetIcon:SetTexCoord(unpack(U.TexCoords))
@@ -785,7 +595,7 @@ local function SkinPets()
         for i = 1, NUM_PET_ABILITIES do
             local button = _G["ArmoryPetAbility"..i]
             button:StripTextures()
-            CreateBackdrop(button, "Default"):SetOutside(button.Icon)
+            CreateBackdrop(button, "Default"):SetOutside(button.icon)
             button.icon:SetDrawLayer("ARTWORK")
             button.icon:SetTexCoord(unpack(U.TexCoords))
         end
@@ -804,30 +614,54 @@ local function SkinPets()
         local slot = _G["ArmoryPetFramePet"..i]
         slot:StripTextures()
         slot:StyleButton(false)
-        if U.IsRetail then
-            slot:CreateBackdrop("Default", true)
-        else
-            slot:SetTemplate("Default", true)
-        end
+        slot:CreateBackdrop("Default", true)
         icon:SetTexCoord(unpack(U.TexCoords))
         icon:SetInside()
+        U.KeepIconCrop(icon)
     end
 end
 
 local function SkinPVP()
     ArmoryPVPFrame:StripTextures(true)
 
-    if U.IsClassic then
-        local pageBackdrop = CreateFrame("Frame", nil, ArmoryPVPFrame)
-        pageBackdrop:SetTemplate("Transparent")
-        pageBackdrop:Point("TOPLEFT", ArmoryPVPFrame, "TOPLEFT", 22, -108)
-        pageBackdrop:Point("BOTTOMRIGHT", ArmoryPVPFrame, "BOTTOMRIGHT", -8, 5)
-        pageBackdrop:SetFrameLevel(ArmoryPVPFrame:GetFrameLevel())
+    if U.IsRetail then
+        ArmoryPVPFrame:SetAllPoints()
 
-        ArmoryHonorFrameProgressButton:CreateBackdrop("Transparent")
-        ArmoryHonorFrameProgressBar:Width(322)
-        ArmoryHonorFrameProgressBar:SetStatusBarTexture(c.media.normTex)
-    elseif U.IsBCC then
+        ArmoryPVPFrameBackground:Kill()
+
+        local frames = {
+            "ArmoryPVPFrameTab1",
+            "ArmoryPVPFrameHonor",
+            "ArmoryConquestFrame",
+            "ArmoryPVPHonorXPBar",
+            "ArmoryPVPTalents"
+        }
+        for _, frame in ipairs(frames) do
+            local point, relativeTo, relativePoint, x, y = _G[frame]:GetPoint()
+            local yAdd = frame:find("ArmoryPVPFrame") and 5 or 0
+            _G[frame]:Point(point, relativeTo, relativePoint, x - 15, y + yAdd)
+        end
+
+        local buttons = {
+            ArmoryConquestFrame.RatedSoloShuffle,
+            ArmoryConquestFrame.Arena2v2,
+            ArmoryConquestFrame.Arena3v3,
+            ArmoryConquestFrame.RatedBG
+        }
+        for _, button in ipairs(buttons) do
+            button:StripTextures()
+            button:CreateBackdrop()
+            button:StyleButton(nil, true)
+            button.SelectedTexture:SetInside()
+            button.SelectedTexture:SetColorTexture(1, 1, 0, 0.1)
+        end
+
+        ArmoryPVPFrameTab1:StripTextures()
+        ArmoryPVPFrameTab2:StripTextures()
+
+        ArmoryPVPHonorXPBar:StripTextures()
+        ArmoryPVPHonorXPBar.Bar:CreateBackdrop("Default")
+    elseif U.IsTBC then
         for i = 1, MAX_ARENA_TEAMS do
             local pvpTeam = _G["ArmoryPVPTeam"..i]
 
@@ -857,42 +691,16 @@ local function SkinPVP()
 
         U.SkinCloseButton(ArmoryPVPTeamDetailsCloseButton)
     else
-        ArmoryPVPFrame:SetAllPoints()
+        -- Vanilla, and Forever with the same layout
+        local pageBackdrop = CreateFrame("Frame", nil, ArmoryPVPFrame)
+        pageBackdrop:SetTemplate("Transparent")
+        pageBackdrop:Point("TOPLEFT", ArmoryPVPFrame, "TOPLEFT", 22, -108)
+        pageBackdrop:Point("BOTTOMRIGHT", ArmoryPVPFrame, "BOTTOMRIGHT", -8, 5)
+        pageBackdrop:SetFrameLevel(ArmoryPVPFrame:GetFrameLevel())
 
-        ArmoryPVPFrameBackground:Kill()
-
-        local frames = {
-            "ArmoryPVPFrameTab1",
-            "ArmoryPVPFrameHonor",
-            "ArmoryConquestFrame",
-            "ArmoryPVPHonorXPBar",
-            "ArmoryPVPTalents"
-        }
-        for _, frame in ipairs(frames) do
-            local point, relativeTo, relativePoint, x, y = _G[frame]:GetPoint()
-            local yAdd = frame:find("ArmoryPVPFrame") and 5 or 0
-            _G[frame]:Point(point, relativeTo, relativePoint, x - 15, y + yAdd)
-        end
-
-        local buttons = {
-            ArmoryConquestFrame.RatedSoloShuffle,
-            ArmoryConquestFrame.Arena2v2,
-            ArmoryConquestFrame.Arena3v3,
-            ArmoryConquestFrame.RatedBG
-        }
-        for _, button in ipairs(buttons) do
-            button:StripTextures()
-            button:CreateBackdrop()
-            button:StyleButton(nil, true)
-            button.SelectedTexture:SetInside()
-            button.SelectedTexture:SetTexture(1, 1, 0, 0.1)
-        end
-
-        ArmoryPVPFrameTab1:StripTextures()
-        ArmoryPVPFrameTab2:StripTextures()
-
-        ArmoryPVPHonorXPBar:StripTextures()
-        ArmoryPVPHonorXPBar.Bar:CreateBackdrop("Default")
+        ArmoryHonorFrameProgressButton:CreateBackdrop("Transparent")
+        ArmoryHonorFrameProgressBar:Width(322)
+        ArmoryHonorFrameProgressBar:SetStatusBarTexture(c.media.normTex)
     end
 end
 
@@ -900,14 +708,14 @@ local function SkinReputation()
     ArmoryReputationFrame:StripTextures()
 
     ArmoryReputationListScrollFrame:StripTextures()
-    if U.IsRetail then
+    if U.IsMainline then
         ArmoryReputationListScrollFrame:Point("BOTTOMRIGHT", ArmoryFrameInset, -27, 4)
     else
         ArmoryReputationListScrollFrame:Point("TOPRIGHT", -28, -75)
     end
     U.SkinScrollBar(ArmoryReputationListScrollFrameScrollBar)
 
-    if U.IsRetail then
+    if U.IsMainline then
         ArmoryReputationFrame:HookScript("OnShow", function()
             for i = 1, Armory:GetNumFactions() do
                 local statusbar = _G["ArmoryReputationBar"..i.."ReputationBar"]
@@ -928,7 +736,7 @@ local function SkinReputation()
 
         hooksecurefunc("ArmoryReputationFrame_Update", function()
             for i = 1, Armory:GetNumFactions() do
-                factionButton = _G["ArmoryReputationBar"..i.."ExpandOrCollapseButton"]
+                local factionButton = _G["ArmoryReputationBar"..i.."ExpandOrCollapseButton"]
                 if factionButton then
                     U.SkinPlusMinButton(factionButton)
                 end
@@ -969,20 +777,15 @@ local function SkinReputation()
 
         hooksecurefunc("ArmoryReputationFrame_Update", function()
             local numFactions = Armory:GetNumFactions()
-            local factionIndex, factionHeader
             local factionOffset = FauxScrollFrame_GetOffset(ArmoryReputationListScrollFrame)
 
-            for i = 1, ARMORY_NUM_FACTIONS_DISPLAYED, 1 do
-                factionHeader = _G["ArmoryReputationHeader"..i]
-                factionIndex = factionOffset + i
-                if factionIndex <= numFactions then
-                    U.SkinPlusMinButton(factionHeader)
+            for i = 1, ARMORY_NUM_FACTIONS_DISPLAYED do
+                if factionOffset + i <= numFactions then
+                    U.SkinPlusMinButton(_G["ArmoryReputationHeader"..i])
                 end
             end
         end)
-    end
 
-    if not U.IsRetail then
         ArmoryReputationDetailFrame:StripTextures()
         ArmoryReputationDetailFrame:SetTemplate("Transparent")
         ArmoryReputationDetailFrame:Point("TOPLEFT", ArmoryReputationFrame, "TOPRIGHT", 2, -12)
@@ -993,25 +796,13 @@ local function SkinReputation()
 end
 
 local function SkinRaidInfo()
-    if U.IsRetail then
-        U.SkinScrollBar(ArmoryRaidInfoScrollFrame.scrollBar)
+    U.SkinScrollBar(ArmoryRaidInfoScrollFrame.scrollBar)
 
-        ArmoryRaidInfoFrame:HookScript("OnShow", function()
-            for _, button in ipairs(ArmoryRaidInfoScrollFrame.buttons) do
-                button:ClearHighlightTexture()
-            end
-        end)
-    else
-        ArmoryRaidInfoScrollFrame:StripTextures()
-        ArmoryRaidInfoScrollFrame:Point("TOPRIGHT", -43, -24)
-        ArmoryRaidInfoScrollFrame:SetWidth(290)
-        U.SkinScrollBar(ArmoryRaidInfoScrollFrameScrollBar)
-
-        for i = 1, MAX_RAID_INFOS do
-            local instanceID = _G["ArmoryRaidInfoInstance"..i.."ID"]
-            instanceID:SetWidth(66)
+    ArmoryRaidInfoFrame:HookScript("OnShow", function()
+        for _, button in ipairs(ArmoryRaidInfoScrollFrame.buttons) do
+            button:ClearHighlightTexture()
         end
-    end
+    end)
 end
 
 local function SkinSkills()
@@ -1031,39 +822,35 @@ local function SkinSkills()
 
         label:GetNormalTexture():Size(14)
         label:ClearHighlightTexture()
-
-        if i == 1 then
-            label:Point("LEFT", ArmorySkillFrame, "TOPLEFT", 20, -87)
-        end
     end
 
     hooksecurefunc("ArmorySkillFrame_SetStatusBar", function(statusBarID) U.SkinPlusMinButton(_G["ArmorySkillTypeLabel"..statusBarID]) end)
 
     ArmorySkillListScrollFrame:StripTextures()
-    ArmorySkillListScrollFrame:Point("TOPRIGHT", -28, -75)
     U.SkinScrollBar(ArmorySkillListScrollFrameScrollBar)
+
+    if U.IsClassic then
+        ArmorySkillTypeLabel1:Point("LEFT", ArmorySkillFrame, "TOPLEFT", 20, -87)
+        ArmorySkillListScrollFrame:Point("TOPRIGHT", -28, -75)
+    elseif U.IsForever then
+        ArmorySkillTypeLabel1:Point("LEFT", ArmorySkillFrame, "TOPLEFT", 25, -86)
+        ArmorySkillRankFrame1:Point("TOPLEFT", ArmorySkillFrame, "TOPLEFT", 50, -79)
+    end
 end
 
 local function UpdateCurrencySkins()
     local TokenFrameContainer = ArmoryTokenFrameContainer
     if not TokenFrameContainer.buttons then return end
 
-    local buttons = TokenFrameContainer.buttons
-    local numButtons = #buttons
+    for _, button in ipairs(TokenFrameContainer.buttons) do
+        if button.highlight then button.highlight:Kill() end
+        if button.categoryLeft then button.categoryLeft:Kill() end
+        if button.categoryRight then button.categoryRight:Kill() end
+        if button.categoryMiddle then button.categoryMiddle:Kill() end
 
-    for i = 1, numButtons do
-        local button = buttons[i]
+        if button.icon then button.icon:SetTexCoord(unpack(U.TexCoords)) end
 
-        if button then
-            if button.highlight then button.highlight:Kill() end
-            if button.categoryLeft then button.categoryLeft:Kill() end
-            if button.categoryRight then button.categoryRight:Kill() end
-            if button.categoryMiddle then button.categoryMiddle:Kill() end
-
-            if button.icon then button.icon:SetTexCoord(unpack(U.TexCoords)) end
-
-            U.SkinPlusMinButton(button)
-        end
+        U.SkinPlusMinButton(button)
     end
 end
 
@@ -1076,63 +863,55 @@ local function SkinCurrency()
 end
 
 local function SkinOther()
-    for i = 1, (ARMORY_MAX_OTHER_TABS or #ArmoryOtherFrame.Tabs) do
-        U.SkinTab(_G["ArmoryOtherFrameTab"..i])
-    end
+    U.SkinTabs(ArmoryOtherFrame)
     SkinReputation()
     SkinRaidInfo()
-    if U.IsRetail then
-        SkinCurrency()
-    else
-        ArmoryOtherFrameTab1:Point("TOPLEFT", 12, -49)
+    if ArmorySkillFrame then
         SkinSkills()
+    end
+    if U.IsMainline then
+        SkinCurrency()
     end
 end
 
 local function SkinInventory()
     U.SkinArmoryFrame(ArmoryInventoryFrame, true)
 
+    -- ElvUI draws a dropdown from 20 pixels inside its left edge up to 8 pixels inside its right edge
     ArmoryInventoryMoneyBackgroundFrame:StripTextures()
-    ArmoryInventoryMoneyBackgroundFrame:SetWidth(150)
     ArmoryInventoryMoneyBackgroundFrame:ClearAllPoints()
-    ArmoryInventoryMoneyBackgroundFrame:Point("TOPRIGHT", -8, -35)
+    ArmoryInventoryMoneyBackgroundFrame:Point("TOPLEFT", 8, -30)
+    ArmoryInventoryMoneyBackgroundFrame:Width(158)
 
-    ArmoryInventoryFrameEditBox:ClearAllPoints()
-    ArmoryInventoryFrameEditBox:Point("TOPLEFT", 8, -35)
     U.SkinSearchBox(ArmoryInventoryFrameEditBox, 150)
+    ArmoryInventoryFrameEditBox:ClearAllPoints()
+    ArmoryInventoryFrameEditBox:Point("TOPRIGHT", -8, -32)
 
+    U.SkinDropDownBox(ArmoryInventoryFilterDropDown, 170)
     ArmoryInventoryFilterDropDown:ClearAllPoints()
-    ArmoryInventoryFilterDropDown:Point("TOPRIGHT", -3, -60)
-    ArmoryInventoryFilterDropDownText:ClearAllPoints()
-    ArmoryInventoryFilterDropDownText:Point("RIGHT", ArmoryInventoryFilterDropDown, "RIGHT", 0, 0)
-    ArmoryDropDownMenu_JustifyText(ArmoryInventoryFilterDropDown, "RIGHT")
-    hooksecurefunc("ArmoryItemFilter_InitializeDropDown", function(self) ArmoryDropDownMenu_JustifyText(self, "RIGHT") end)
+    ArmoryInventoryFilterDropDown:Point("TOPRIGHT", ArmoryInventoryFrame, "TOPRIGHT", 0, -52)
+
+    for _, dropDown in ipairs({ ArmoryInventoryIconViewFrameOptionsDropDown, ArmoryInventoryListViewFrameOptionsDropDown }) do
+        U.SkinDropDownBox(dropDown, 130)
+        dropDown:ClearAllPoints()
+        dropDown:Point("TOPLEFT", ArmoryInventoryFrame, "TOPLEFT", 44, -52)
+    end
 
     ArmoryInventoryExpandButtonFrame:StripTextures()
-    if U.IsRetail then
-        ArmoryInventoryExpandButtonFrame:Point("TOPLEFT", -1, -60)
-    else
-        ArmoryInventoryExpandButtonFrame:Point("TOPLEFT", 1, -60)
-    end
+    ArmoryInventoryExpandButtonFrame:ClearAllPoints()
+    ArmoryInventoryExpandButtonFrame:Point("TOPLEFT", ArmoryInventoryFrame, "TOPLEFT", 1, -52)
     ArmoryInventoryCollapseAllButton:GetNormalTexture():Size(15)
 
     hooksecurefunc("ArmoryInventoryFrame_Update", function() U.SkinPlusMinButton(ArmoryInventoryCollapseAllButton) end)
 
     ArmoryInventoryFrameTab1:ClearAllPoints()
     ArmoryInventoryFrameTab1:Point("TOPLEFT", ArmoryInventoryFrame, "BOTTOMLEFT", 10, 2)
-    U.SkinTab(ArmoryInventoryFrameTab1)
-    U.SkinTab(ArmoryInventoryFrameTab2)
-    if U.IsRetail then
-        U.SkinTab(ArmoryInventoryFrameTab3)
-        PointXY(ArmoryInventoryFrameTab2, -5, 0)
-        PointXY(ArmoryInventoryFrameTab3, -5, 0)
-    end
+    U.SkinTabs(ArmoryInventoryFrame)
+    U.SpaceTabs(ArmoryInventoryFrame)
 
     ArmoryInventoryIconViewFrame:Point("TOPRIGHT", -33, -86)
     ArmoryInventoryIconViewFrame:StripTextures()
     U.SkinScrollBar(ArmoryInventoryIconViewFrameScrollBar)
-    U.SkinCheckBox(ArmoryInventoryIconViewFrameLayoutCheckButton)
-    ArmoryInventoryIconViewFrameLayoutCheckButton:Point("TOPLEFT", ArmoryInventoryFrame, "TOPLEFT", 2, -2)
 
     hooksecurefunc("ArmoryInventoryIconViewFrame_ShowContainer", function(containerFrame)
         containerFrame:Hide()
@@ -1140,10 +919,6 @@ local function SkinInventory()
         local containerName = containerFrame:GetName()
         local label = _G[containerName.."Label"]
         local buttonBaseName = containerName.."Item"
-        if Armory:GetInventoryBagLayout() and label:GetID() == ARMORY_VOID_CONTAINER then
-            buttonBaseName = containerName.."VoidItem"
-            PointXY(_G[buttonBaseName.."1"], 30)
-        end
 
         local i = 1
         while _G[buttonBaseName..i] do
@@ -1179,12 +954,10 @@ local function SkinInventory()
     ArmoryInventoryListViewFrame:Point("TOPRIGHT", -33, -86)
     ArmoryInventoryListViewScrollFrame:StripTextures()
     U.SkinScrollBar(ArmoryInventoryListViewScrollFrameScrollBar)
-    U.SkinCheckBox(ArmoryInventoryListViewFrameSearchAllCheckButton)
-    ArmoryInventoryListViewFrameSearchAllCheckButton:Point("TOPLEFT", ArmoryInventoryFrame, "TOPLEFT", 2, -2)
 
     hooksecurefunc("ArmoryInventoryListViewFrame_Update", function() skinPlusMinButtons("player") end)
 
-    if U.IsRetail then
+    if U.IsMainline then
         ArmoryInventoryAccountBankFrame:Point("TOPRIGHT", -33, -86)
         ArmoryInventoryAccountBankScrollFrame:StripTextures()
         U.SkinScrollBar(ArmoryInventoryAccountBankScrollFrameScrollBar)
@@ -1233,8 +1006,9 @@ local function SkinReward(frame, width)
     U.ColorItemBorder(frame, frame.quality)
 end
 
-local function SkinQuestLog() -- Retail
+local function SkinQuestLog()
     ArmoryQuestLogFrame:StripTextures()
+    ArmoryQuestLogFrame.Bg:SetAlpha(0)
     ArmoryQuestLogFrame:Point("TOPLEFT", -12, 12)
 
     ArmoryQuestLogFrame:HookScript("OnShow", function()
@@ -1276,7 +1050,6 @@ local function SkinQuestLog() -- Retail
     ArmoryQuestLogQuestCount:Point("BOTTOMRIGHT", ArmoryQuestLogListScrollFrame, "TOPRIGHT", 18, 8)
 
     SkinReward(ArmoryQuestInfoRewardsFrame.ArtifactXPFrame)
-    SkinReward(ArmoryQuestInfoRewardsFrame.WarModeBonusFrame)
     SkinReward(ArmoryQuestInfoRewardsFrame.HonorFrame)
     SkinReward(ArmoryQuestInfoPlayerTitleFrame, 240)
 
@@ -1369,12 +1142,12 @@ local function SkinQuestLog() -- Retail
             questItem.Name:SetTextColor(1, 1, 1)
         end
 
-        for reputationReward in rewardsFrame.reputationRewardPool:EnumerateActive() do
-            SkinReward(reputationReward)
-            AdjustSpacing(reputationReward, #rewardsFrame.RewardButtons == 0)
+        if rewardsFrame.reputationRewardPool then
+            for reputationReward in rewardsFrame.reputationRewardPool:EnumerateActive() do
+                SkinReward(reputationReward)
+                AdjustSpacing(reputationReward, #rewardsFrame.RewardButtons == 0)
+            end
         end
-
-        AdjustSpacing(rewardsFrame.WarModeBonusFrame, #rewardsFrame.RewardButtons == 0)
 
         if hideParchment then
             ArmoryQuestInfoTitleHeader:SetTextColor(1, 0.8, 0.1)
@@ -1406,7 +1179,7 @@ local function SkinQuestLog() -- Retail
                     numVisibleObjectives = numVisibleObjectives + 1
                     local objective = ArmoryQuestInfoObjectivesFrame.Objectives[numVisibleObjectives]
                     if objective then
-                         if finished then
+                        if finished then
                             objective:SetTextColor(1, 0.8, 0.1)
                         else
                             objective:SetTextColor(0.63, 0.09, 0.09)
@@ -1437,7 +1210,7 @@ local function SkinQuestLog() -- Retail
     end
 end
 
-local function SkinQuestHistory() -- Retail
+local function SkinQuestHistory()
     ArmoryQuestHistoryFrame:StripTextures()
     ArmoryQuestHistoryFrame:Point("TOPLEFT", -12, 12)
 
@@ -1480,154 +1253,23 @@ local function SkinQuestHistory() -- Retail
     end
 end
 
-local function SkinQuestInfoItem(item) -- Classic
-    item:StripTextures()
-    item:SetTemplate("Default")
-    item:StyleButton()
-    item:Width(item:GetWidth() - 4)
-    item.Icon:SetTexCoord(unpack(U.TexCoords))
-    item.Icon:SetDrawLayer("OVERLAY")
-    item.Icon:Point("TOPLEFT", 2, -2)
-    item.Icon:Size(item.Icon:GetWidth() - 2, item.Icon:GetHeight() - 2)
-    item.Count:SetDrawLayer("OVERLAY")
-end
-
 local function SkinQuests()
-    if U.IsRetail then
-        U.SkinArmoryFrame(ArmoryQuestFrame, true)
+    U.SkinArmoryFrame(ArmoryQuestFrame, true)
 
-        U.SkinSearchBox(ArmoryQuestFrameEditBox, 150)
+    U.SkinSearchBox(ArmoryQuestFrameEditBox, 150)
 
-        ArmoryQuestFrameCollapseAllButton:StripTextures()
-        U.SkinPlusMinButton(ArmoryQuestFrameCollapseAllButton, "PlusButton")
-        hooksecurefunc("ArmoryQuestFrameCollapseAllButton_Update", function() U.SkinPlusMinButton(ArmoryQuestFrameCollapseAllButton) end)
+    ArmoryQuestFrameCollapseAllButton:StripTextures()
+    U.SkinPlusMinButton(ArmoryQuestFrameCollapseAllButton, "PlusButton")
+    hooksecurefunc("ArmoryQuestFrameCollapseAllButton_Update", function() U.SkinPlusMinButton(ArmoryQuestFrameCollapseAllButton) end)
 
-        ArmoryQuestFrameTab1:ClearAllPoints()
-        ArmoryQuestFrameTab1:Point("TOPLEFT", ArmoryQuestFrame, "BOTTOMLEFT", 10, 2)
-        ArmoryQuestFrameTab2:Point("LEFT", ArmoryQuestFrameTab1, "RIGHT", -16, 0)
-        U.SkinTab(ArmoryQuestFrameTab1)
-        U.SkinTab(ArmoryQuestFrameTab2)
-        PointXY(ArmoryQuestFrameTab2, -5, 0)
+    ArmoryQuestFrameTab1:ClearAllPoints()
+    ArmoryQuestFrameTab1:Point("TOPLEFT", ArmoryQuestFrame, "BOTTOMLEFT", 10, 2)
+    ArmoryQuestFrameTab2:Point("LEFT", ArmoryQuestFrameTab1, "RIGHT", -16, 0)
+    U.SkinTabs(ArmoryQuestFrame)
+    U.SpaceTabs(ArmoryQuestFrame)
 
-        SkinQuestLog()
-        SkinQuestHistory()
-        return
-    end
-
-    U.SkinArmoryFrame(ArmoryQuestLogFrame, true)
-
-    U.SkinSearchBox(ArmoryQuestLogFrameEditBox)
-    ArmoryQuestLogFrameEditBox:ClearAllPoints()
-    ArmoryQuestLogFrameEditBox:Point("TOPLEFT", 8, -35)
-
-    ArmoryQuestLogExpandButtonFrame:Kill()
-
-    ArmoryQuestLogTitle1:Point("TOPLEFT", 5, -58)
-
-    ArmoryEmptyQuestLogFrame:StripTextures()
-
-    ArmoryQuestLogListScrollFrame:SetTemplate()
-    ArmoryQuestLogListScrollFrame:Width(298)
-    ArmoryQuestLogListScrollFrame:Point("TOPLEFT", 8, -56)
-    U.SkinScrollBar(ArmoryQuestLogListScrollFrameScrollBar)
-
-    ArmoryQuestLogDetailScrollFrame:SetTemplate()
-    ArmoryQuestLogDetailScrollFrame:Width(298)
-    U.SkinScrollBar(ArmoryQuestLogDetailScrollFrameScrollBar)
-
-    for i = 1, MAX_NUM_ITEMS do
-        local questItem = _G["ArmoryQuestLogItem"..i]
-        SkinQuestInfoItem(questItem)
-    end
-
-    ArmoryQuestLogCount:ClearAllPoints()
-    ArmoryQuestLogCount:Point("BOTTOMRIGHT", ArmoryQuestLogListScrollFrame, "TOPRIGHT", 330, 0)
-
-    hooksecurefunc("ArmoryQuestFrameItems_Update", function()
-        local headers = {
-            ArmoryQuestLogQuestTitle,
-            ArmoryQuestLogDescriptionTitle,
-            ArmoryQuestLogRewardTitleText,
-            ArmoryQuestLogItemChooseText
-        };
-        local texts = {
-            ArmoryQuestLogObjectivesText,
-            ArmoryQuestLogSuggestedGroupNum,
-            ArmoryQuestLogQuestDescription,
-            ArmoryQuestLogItemChooseText,
-            ArmoryQuestLogItemReceiveText,
-            ArmoryQuestLogSpellLearnText,
-            ArmoryQuestLogPlayerTitleText,
-            ArmoryQuestLogTimerText
-        };
-
-        for _, header in ipairs(headers) do
-            header:SetTextColor(1, 0.80, 0.10)
-        end
-
-        for _, text in ipairs(texts) do
-            text:SetTextColor(1, 1, 1)
-        end
-
-        local requiredMoney = Armory:GetQuestLogRequiredMoney()
-        if requiredMoney > 0 then
-            if requiredMoney > Armory:GetMoney() then
-                _G["ArmoryQuestLogRequiredMoneyText"]:SetTextColor(0.6, 0.6, 0.6)
-            else
-                _G["ArmoryQuestLogRequiredMoneyText"]:SetTextColor(1, 0.8, 0.1)
-            end
-        end
-
-        local numObjectives = Armory:GetNumQuestLeaderBoards()
-        local _, objType, finished, objective
-        local numVisibleObjectives = 0
-
-        for i = 1, numObjectives do
-            _, objType, finished = Armory:GetQuestLogLeaderBoard(i)
-            if objType ~= "spell" then
-                numVisibleObjectives = numVisibleObjectives + 1
-                local objective = _G["ArmoryQuestLogObjective"..numVisibleObjectives]
-
-                if objective then
-                    if finished then
-                        objective:SetTextColor(1, 0.8, 0.1)
-                    else
-                        objective:SetTextColor(.63, .09, .09)
-                    end
-                end
-            end
-        end
-
-        for i = 1, MAX_NUM_ITEMS do
-            local questItem = _G["ArmoryQuestLogItem"..i]
-            if not questItem:IsShown() then break end
-
-            local point, relativeTo, relativePoint, x, y = questItem:GetPoint()
-            if i == 1 then
-                questItem:Point(point, relativeTo, relativePoint, 0, y)
-            elseif relativePoint == "BOTTOMLEFT" then
-                questItem:Point(point, relativeTo, relativePoint, 0, -4)
-            elseif point then
-                questItem:Point(point, relativeTo, relativePoint, 4, 0)
-            end
-
-            questItem.Name:SetTextColor(1, 1, 1)
-        end
-    end)
-
-    for i = 1, ARMORY_QUESTS_DISPLAYED do
-        local questLogTitle = _G["ArmoryQuestLogTitle"..i]
-
-        questLogTitle:SetNormalTexture(c.Media.Textures.PlusButton)
-        questLogTitle.SetNormalTexture = c.noop
-
-        questLogTitle:GetNormalTexture():Size(15)
-        questLogTitle:GetNormalTexture():Point("LEFT", 5, 0)
-
-        hooksecurefunc(questLogTitle, "SetNormalTexture", function(self, texture)
-            U.SkinPlusMinButton(self, texture)
-        end)
-    end
+    SkinQuestLog()
+    SkinQuestHistory()
 end
 
 local function SkinSpellLineTab(tab)
@@ -1648,80 +1290,41 @@ end
 local function SkinSpellBook()
     U.SkinArmoryFrame(ArmorySpellBookFrame, true)
 
-    if U.IsRetail then
-        local pageBackdrop = CreateFrame("Frame", nil, ArmorySpellBookFrame, "BackdropTemplate")
-        pageBackdrop:SetTemplate("Default")
-        pageBackdrop:Point("TOPLEFT", ArmorySpellBookFrame, "TOPLEFT", 2, -75)
-        pageBackdrop:Point("BOTTOMRIGHT", ArmorySpellBookFrame, "BOTTOMRIGHT", -2, 2)
-        if not hideParchment then
-            pageBackdrop.bg = pageBackdrop:CreateTexture(nil, "BACKGROUND", nil, 2)
-            pageBackdrop.bg:SetTexture("Interface\\QuestFrame\\QuestBG")
-            pageBackdrop.bg:SetTexCoord(0, 1, 0.02, 1)
-            pageBackdrop.bg:SetPoint("TOPLEFT", 2, -2)
-            pageBackdrop.bg:Size(563, 528)
-        end
-
-        ArmorySpellBookPrevPageButton:SetParent(pageBackdrop)
-        ArmorySpellBookNextPageButton:SetParent(pageBackdrop)
-        ArmorySpellBookSpellIconsFrame:SetParent(pageBackdrop)
-        ArmorySpellBookSpellIconsFrame:SetAllPoints()
+    local pageBackdrop = CreateFrame("Frame", nil, ArmorySpellBookFrame, "BackdropTemplate")
+    pageBackdrop:SetTemplate("Default")
+    pageBackdrop:Point("TOPLEFT", ArmorySpellBookFrame, "TOPLEFT", 2, -75)
+    pageBackdrop:Point("BOTTOMRIGHT", ArmorySpellBookFrame, "BOTTOMRIGHT", -2, 2)
+    if not hideParchment then
+        pageBackdrop.bg = pageBackdrop:CreateTexture(nil, "BACKGROUND", nil, 2)
+        pageBackdrop.bg:SetTexture("Interface\\QuestFrame\\QuestBG")
+        pageBackdrop.bg:SetTexCoord(0, 1, 0.02, 1)
+        pageBackdrop.bg:SetPoint("TOPLEFT", 2, -2)
+        pageBackdrop.bg:Size(563, 528)
     end
 
-    if U.IsRetail then
-        ArmorySpellBookFrameTabButton1:ClearAllPoints()
-        ArmorySpellBookFrameTabButton1:Point("TOPLEFT", ArmorySpellBookFrame, "BOTTOMLEFT", 10, 2)
-        ArmorySpellBookFrameTabButton2:Point("LEFT", ArmorySpellBookFrameTabButton1, "RIGHT", -16, 0)
-        U.SkinTab(ArmorySpellBookFrameTabButton1)
-        U.SkinTab(ArmorySpellBookFrameTabButton2)
-        PointXY(ArmorySpellBookFrameTabButton2, -5, 0)
-    else
-        -- Replace tabs by standard ones
-        PanelTemplates_SetNumTabs(ArmorySpellBookFrame, 3)
-        for i = 1, 3 do
-            local tab = CreateFrame("Button", "ArmorySpellBookFrameTab"..i, ArmorySpellBookFrame, "CharacterFrameTabButtonTemplate")
-            tab:SetID(i)
-            tab:StripTextures()
-            U.SkinTab(tab)
+    ArmorySpellBookPrevPageButton:SetParent(pageBackdrop)
+    ArmorySpellBookNextPageButton:SetParent(pageBackdrop)
+    ArmorySpellBookSpellIconsFrame:SetParent(pageBackdrop)
+    ArmorySpellBookSpellIconsFrame:SetAllPoints()
 
-            tab.oldtab = _G["ArmorySpellBookFrameTabButton"..i]
-            tab.oldtab.newtab = tab
-            tab.oldtab:Kill()
-            tab.oldtab.Show = function(self) self.newtab:Show() end
-            tab.oldtab.Hide = function(self) self.newtab:Hide() end
-            tab.oldtab.SetText = function(self, value) self.newtab:SetText(value) end
-            tab.oldtab.Disable = function(self) self.newtab:Disable() end
-            tab.oldtab.Enable = function(self) self.newtab:Enable() end
-
-            tab:SetScript("OnClick", function(self)
-                PanelTemplates_SetTab(ArmorySpellBookFrame, self:GetID())
-                ArmoryToggleSpellBook(self.oldtab.bookType)
-            end)
-
-            if i == 1 then
-                tab:SetPoint("TOPLEFT", ArmorySpellBookFrame, "BOTTOMLEFT", 10, 2)
-            else
-                tab:SetPoint("LEFT", "ArmorySpellBookFrameTab"..(i-1), "RIGHT", -16, 0)
-            end
-        end
-    end
+    ArmorySpellBookFrameTabButton1:ClearAllPoints()
+    ArmorySpellBookFrameTabButton1:Point("TOPLEFT", ArmorySpellBookFrame, "BOTTOMLEFT", 10, 2)
+    ArmorySpellBookFrameTabButton2:Point("LEFT", ArmorySpellBookFrameTabButton1, "RIGHT", -16, 0)
+    U.SkinTab(ArmorySpellBookFrameTabButton1)
+    U.SkinTab(ArmorySpellBookFrameTabButton2)
+    PointXY(ArmorySpellBookFrameTabButton2, -5, 0)
 
     ArmorySpellBookPageText:Point("BOTTOM", 0, 12)
     ArmorySpellBookPageText:SetParent(ArmorySpellBookSpellIconsFrame)
     ArmorySpellBookPrevPageButton:Size(24, 24)
     ArmorySpellBookNextPageButton:Size(24, 24)
-    if U.IsRetail then
-        if hideParchment then
-            ArmorySpellBookPageText:SetTextColor(1, 1, 1)
-        else
-            ArmorySpellBookPageText:SetTextColor(0.25, 0.12, 0)
-        end
-        PointXY(ArmorySpellBookPrevPageButton, -66, 10)
-        PointXY(ArmorySpellBookNextPageButton, -31, 10)
-    else
+    if hideParchment then
         ArmorySpellBookPageText:SetTextColor(1, 1, 1)
-        ArmorySpellBookPrevPageButton:Point("BOTTOMRIGHT", ArmorySpellBookFrame, "BOTTOMRIGHT", -40, 12)
-        ArmorySpellBookNextPageButton:Point("TOPLEFT", ArmorySpellBookPrevPageButton, "TOPLEFT", 25, 0)
+    else
+        ArmorySpellBookPageText:SetTextColor(0.25, 0.12, 0)
     end
+    PointXY(ArmorySpellBookPrevPageButton, -66, 10)
+    PointXY(ArmorySpellBookNextPageButton, -31, 10)
     U.SkinNextPrevButton(ArmorySpellBookPrevPageButton)
     U.SkinNextPrevButton(ArmorySpellBookNextPageButton)
 
@@ -1734,97 +1337,46 @@ local function SkinSpellBook()
         local button = _G["ArmorySpellButton"..i]
         local icon = _G["ArmorySpellButton"..i.."IconTexture"]
 
-        if U.IsRetail and not hideParchment then
-            button.SpellName:SetTextColor(0.25, 0.12, 0)
-        else
+        if hideParchment then
             button.SpellSubName:SetTextColor(0.6, 0.6, 0.6)
+        else
+            button.SpellName:SetTextColor(0.25, 0.12, 0)
         end
 
         icon:SetTexCoord(unpack(U.TexCoords))
 
-        if U.IsRetail then
-            button:StripTextures()
-            CreateBackdrop(button, "Default", true)
+        button:StripTextures()
+        CreateBackdrop(button, "Default", true)
 
-            icon:ClearAllPoints()
-            icon:SetAllPoints()
-        else
-            for i = 1, button:GetNumRegions() do
-                local region = select(i, button:GetRegions())
-                if region:GetObjectType() == "Texture" then
-                    if region:GetTexture() ~= "Interface\\Buttons\\ActionBarFlyoutButton" then
-                        region:SetTexture(nil)
-                    end
-                end
-            end
-
-            button:CreateBackdrop("Default", true)
-            button.backdrop:SetFrameLevel(button.backdrop:GetFrameLevel() - 1)
-
-            button.bg = CreateFrame("Frame", nil, button)
-            button.bg:CreateBackdrop("Transparent", true)
-            button.bg:Point("TOPLEFT", -6, 6)
-            button.bg:Point("BOTTOMRIGHT", 112, -6)
-            button.bg:Height(46)
-            button.bg:SetFrameLevel(button.bg:GetFrameLevel() - 2)
-        end
+        icon:ClearAllPoints()
+        icon:SetAllPoints()
     end
 
-    if U.IsRetail then
-        ArmorySpellBookPetInfo:Width(318)
-        ArmorySpellBookPetInfo:Point("TOPLEFT", 10, -30)
-        ArmorySpellBookPetInfo.icon:SetTexCoord(unpack(U.TexCoords))
-        CreateBackdrop(ArmorySpellBookPetInfo, "Default", true):SetOutside(ArmorySpellBookPetInfo.Icon)
-    else
-        PointXY(ArmorySpellButton1, 16, -55)
-
-        -- evens
-        for i = 2, SPELLS_PER_PAGE, 2 do
-            PointXY(_G["ArmorySpellButton"..i], 163, 0)
-        end
-        -- odds
-        for i = 3, SPELLS_PER_PAGE, 2 do
-            PointXY(_G["ArmorySpellButton"..i], 0, -20)
-        end
-
-        ArmorySpellBookPetInfoIcon:Kill()
-        ArmorySpellBookPetInfoName:ClearAllPoints()
-        ArmorySpellBookPetInfoName:Point("TOPLEFT", ArmorySpellBookFrame, "TOPLEFT", 12, -30)
-        ArmorySpellBookPetInfoText:ClearAllPoints()
-        ArmorySpellBookPetInfoText:Point("TOPRIGHT", ArmorySpellBookFrame, "TOPRIGHT", -12, -30)
-    end
+    ArmorySpellBookPetInfo:Width(318)
+    ArmorySpellBookPetInfo:Point("TOPLEFT", 10, -30)
+    ArmorySpellBookPetInfo.icon:SetTexCoord(unpack(U.TexCoords))
+    CreateBackdrop(ArmorySpellBookPetInfo, "Default", true):SetOutside(ArmorySpellBookPetInfo.icon)
 end
 
 local function SkinSocial()
     U.SkinArmoryFrame(ArmorySocialFrame, true)
 
-    for i = 1, (ARMORY_SOCIAL_TABS or #ArmorySocialFrame.Tabs) do
-        local tab = _G["ArmorySocialFrameTab"..i]
-        U.SkinTab(tab)
-
-        if U.IsRetail then
-            if i == 1 then
-                PointXY(tab, 10, 2)
-            else
-                PointXY(tab, -5, 0)
-            end
-        end
-    end
+    U.SkinTabs(ArmorySocialFrame)
+    PointXY(ArmorySocialFrameTab1, 10, 2)
+    U.SpaceTabs(ArmorySocialFrame)
 
     local frames = {
         "ArmoryFriendsListScrollFrame",
-        "ArmoryIgnoreListScrollFrame"
+        "ArmoryIgnoreListScrollFrame",
+        "ArmoryEventsListScrollFrame"
     }
     local buttons = {
         ArmoryFriendsListButton = FRIENDS_TO_DISPLAY,
-        ArmoryIgnoreListButton = IGNORES_TO_DISPLAY
+        ArmoryIgnoreListButton = IGNORES_TO_DISPLAY,
+        ArmoryEventsListButton = EVENTS_TO_DISPLAY
     }
-    if U.IsRetail then
-        table.insert(frames, "ArmoryEventsListScrollFrame")
-        buttons.ArmoryEventsListButton = EVENTS_TO_DISPLAY
-    end
 
-    for i, frame in ipairs(frames) do
+    for _, frame in ipairs(frames) do
         _G[frame]:Height(342)
         _G[frame]:Point("TOPRIGHT", -33, -75)
         _G[frame]:StripTextures()
@@ -1842,14 +1394,12 @@ local function SkinSocial()
 end
 
 local function SkinRecipeList(self, _, tradeSkillInfo)
-    if U.IsRetail then
+    if not tradeSkillInfo.isEmptyCategory then
         if tradeSkillInfo.collapsed then
             U.SkinPlusMinButton(self, "PlusButton")
         else
             U.SkinPlusMinButton(self, "MinusButton")
         end
-    elseif tradeSkillInfo.type == "header" then
-        U.SkinPlusMinButton(self)
     end
     if tradeSkillInfo.hasProgressBar then
         U.SkinStatusBar(self.SubSkillRankBar)
@@ -1862,15 +1412,9 @@ local function SkinTradeSkill()
     ArmoryTradeSkillFrame:StripTextures(true)
     ArmoryTradeSkillFrame:CreateBackdrop("Transparent")
 
-    if U.IsRetail then
-        ArmoryTradeSkillFrame.ExpandButtonFrame.CollapseAllButton:StripTextures()
-        ArmoryTradeSkillFrame.ExpandButtonFrame:Point("TOPLEFT", 8, -59)
-        ArmoryTradeSkillFrame.DetailsFrame:Point("TOPLEFT", 8, -212)
-    else
-        ArmoryTradeSkillFrame.ExpandButtonFrame:StripTextures()
-        ArmoryTradeSkillFrame.ExpandButtonFrame:Point("TOPLEFT", 3, -59)
-        ArmoryTradeSkillFrame.DetailsFrame:Point("TOPLEFT", 8, -222)
-    end
+    ArmoryTradeSkillFrame.ExpandButtonFrame.CollapseAllButton:StripTextures()
+    ArmoryTradeSkillFrame.ExpandButtonFrame:Point("TOPLEFT", 8, -59)
+    ArmoryTradeSkillFrame.DetailsFrame:Point("TOPLEFT", 8, -212)
 
     ArmoryTradeSkillFrame.RecipeList:StripTextures()
     ArmoryTradeSkillFrame.DetailsFrame:StripTextures()
@@ -1898,19 +1442,11 @@ local function SkinTradeSkill()
         local point, relativeTo, relativePoint, x, y
 
         point, relativeTo, relativePoint, x, y = ArmoryTradeSkillFrame.RecipeList:GetPoint()
-        if U.IsRetail then
-            ArmoryTradeSkillFrame.RecipeList:Point(point, relativeTo, relativePoint, x - 2, y - 6)
-        else
-            ArmoryTradeSkillFrame.RecipeList:Point(point, relativeTo, relativePoint, x + 33, y + 10)
-        end
+        ArmoryTradeSkillFrame.RecipeList:Point(point, relativeTo, relativePoint, x - 2, y - 6)
 
         point, relativeTo, relativePoint, x, y = ArmoryTradeSkillFrame.RecipeList.FilterBar:GetPoint()
         ArmoryTradeSkillFrame.RecipeList.FilterBar:ClearAllPoints()
-        if U.IsRetail then
-            ArmoryTradeSkillFrame.RecipeList.FilterBar:Point(point, relativeTo, relativePoint, x, y - 4)
-        else
-            ArmoryTradeSkillFrame.RecipeList.FilterBar:Point(point, relativeTo, relativePoint, x - 11, y + 10)
-        end
+        ArmoryTradeSkillFrame.RecipeList.FilterBar:Point(point, relativeTo, relativePoint, x, y - 4)
 
         point, relativeTo, relativePoint, x, y = ArmoryTradeSkillFrame.RecipeList.ScrollBar:GetPoint()
         ArmoryTradeSkillFrame.RecipeList.ScrollBar:Point(point, relativeTo, relativePoint, 2, y)
@@ -1925,69 +1461,52 @@ local function SkinTradeSkill()
         end
     end)
 
+    local function SkinReagentButton(button)
+        local icon = button.Icon
+
+        icon:SetTexCoord(unpack(U.TexCoords))
+        icon:SetDrawLayer("OVERLAY")
+        if not icon.backdrop then
+            icon.backdrop = CreateFrame("Frame", nil, button, "BackdropTemplate")
+            icon.backdrop:SetFrameLevel(button:GetFrameLevel() - 1)
+            icon.backdrop:SetTemplate("Default")
+            icon.backdrop:SetOutside(icon)
+        end
+
+        button.NameFrame:Kill()
+    end
+
     hooksecurefunc(ArmoryTradeSkillFrame.DetailsFrame, "RefreshDisplay", function()
-        local ResultIcon = ArmoryTradeSkillFrame.DetailsFrame.Contents.ResultIcon
-        ResultIcon:StyleButton()
-        if ResultIcon:GetNormalTexture() then
-            ResultIcon:GetNormalTexture():SetTexCoord(unpack(U.TexCoords))
-            ResultIcon:GetNormalTexture():SetInside()
+        local details = ArmoryTradeSkillFrame.DetailsFrame
+        local resultIcon = details.Contents.ResultIcon
+        resultIcon:StyleButton()
+        if resultIcon:GetNormalTexture() then
+            resultIcon:GetNormalTexture():SetTexCoord(unpack(U.TexCoords))
+            resultIcon:GetNormalTexture():SetInside()
         end
-        if U.IsRetail then
-            ResultIcon:CreateBackdrop("Default")
-        else
-            ResultIcon:SetTemplate("Default")
-        end
-        ResultIcon.IconBorder:SetTexture(nil)
-        ResultIcon.ResultBorder:SetTexture(nil)
+        resultIcon:CreateBackdrop("Default")
+        resultIcon.IconBorder:SetTexture(nil)
+        resultIcon.ResultBorder:SetTexture(nil)
 
-        if U.IsRetail then
-            ColorItemBorder(ResultIcon, C_TradeSkillUI.GetRecipeItemLink(ArmoryTradeSkillFrame.DetailsFrame.recipeID))
+        if details.selectedRecipe then
+            ColorItemBorder(resultIcon, Armory:GetTradeSkillItemLink(details.selectedRecipe))
         end
 
-        for i = 1, #ArmoryTradeSkillFrame.DetailsFrame.Contents.Reagents do
-            local Button = ArmoryTradeSkillFrame.DetailsFrame.Contents.Reagents[i]
-            local Icon = Button.Icon
-            local Count = Button.Count
+        for i, button in ipairs(details.Contents.Reagents) do
+            SkinReagentButton(button)
+            button.Icon:SetParent(button.Icon.backdrop)
+            button.Count:SetParent(button.Icon.backdrop)
+            button.Count:SetDrawLayer("OVERLAY")
 
-            Icon:SetTexCoord(unpack(U.TexCoords))
-            Icon:SetDrawLayer("OVERLAY")
-            if not Icon.backdrop then
-                Icon.backdrop = CreateFrame("Frame", nil, Button, U.IsRetail and "BackdropTemplate" or nil)
-                Icon.backdrop:SetFrameLevel(Button:GetFrameLevel() - 1)
-                Icon.backdrop:SetTemplate("Default")
-                Icon.backdrop:SetOutside(Icon)
-            end
+            ColorItemBorder(button.Icon.backdrop, Armory:GetTradeSkillReagentItemLink(details.selectedRecipe, i))
+        end
 
-            Icon:SetParent(Icon.backdrop)
-            Count:SetParent(Icon.backdrop)
-            Count:SetDrawLayer("OVERLAY")
-
-            Button.NameFrame:Kill()
-
-            if U.IsRetail then
-                for i = 1, #ArmoryTradeSkillFrame.DetailsFrame.Contents.OptionalReagents do
-                    local Button = ArmoryTradeSkillFrame.DetailsFrame.Contents.OptionalReagents[i]
-                    local Icon = Button.Icon
-
-                    Icon:SetTexCoord(unpack(U.TexCoords))
-                    Icon:SetDrawLayer("OVERLAY")
-                    if not Icon.backdrop then
-                        Icon.backdrop = CreateFrame("Frame", nil, Button, "BackdropTemplate")
-                        Icon.backdrop:SetFrameLevel(Button:GetFrameLevel() - 1)
-                        Icon.backdrop:SetTemplate()
-                        Icon.backdrop:SetOutside(Icon)
-                    end
-
-                    Button.NameFrame:Kill()
-                end
-            end
-
-            ColorItemBorder(Icon.backdrop, Armory:GetTradeSkillReagentItemLink(ArmoryTradeSkillFrame.DetailsFrame.selectedRecipe, i))
+        for _, button in ipairs(details.Contents.OptionalReagents or {}) do
+            SkinReagentButton(button)
         end
     end)
 
-    if not U.IsRetail then PointXY(ArmoryTradeSkillFrame.ExpandButtonFrame.CollapseAllButton, 1) end
-    hooksecurefunc(ArmoryTradeSkillFrame, "RefreshExpandButtonFrame", function(numTradeSkills)
+    hooksecurefunc(ArmoryTradeSkillFrame, "RefreshExpandButtonFrame", function()
         U.SkinPlusMinButton(ArmoryTradeSkillFrame.ExpandButtonFrame.CollapseAllButton)
     end)
 end
@@ -2009,16 +1528,16 @@ local function SkinAchievements()
     ArmoryAchievementFrameTab1:ClearAllPoints()
     ArmoryAchievementFrameTab1:Point("TOPLEFT", ArmoryAchievementFrame, "BOTTOMLEFT", 10, 2)
     ArmoryAchievementFrameTab2:Point("LEFT", ArmoryAchievementFrameTab1, "RIGHT", -16, 0)
-    U.SkinTab(ArmoryAchievementFrameTab1)
-    U.SkinTab(ArmoryAchievementFrameTab2)
-    if U.IsRetail then
-        PointXY(ArmoryAchievementFrameTab2, -5, 0)
-    end
+    U.SkinTabs(ArmoryAchievementFrame)
+    U.SpaceTabs(ArmoryAchievementFrame)
 
     hooksecurefunc("ArmoryAchievementFrame_SetRowType", function(achievementRow, isChild, isHeader, hasQuantity)
         if not isHeader then
             achievementRow:Point("LEFT", ArmoryAchievementFrame, "LEFT", 22, 0)
-        elseif isChild then
+            return
+        end
+        U.SkinPlusMinButton(_G[achievementRow:GetName().."ExpandOrCollapseButton"])
+        if isChild then
             achievementRow:Point("LEFT", ArmoryAchievementFrame, "LEFT", 24, 0)
         else
             achievementRow:Point("LEFT", ArmoryAchievementFrame, "LEFT", 5, 0)
@@ -2032,64 +1551,19 @@ local function SkinAchievements()
         ArmoryAchievementBar1:Point("TOPRIGHT", ArmoryAchievementFrame, "TOPRIGHT", -21, -73)
     end)
 
-    ArmoryAchievementFrame:HookScript("OnShow", function()
-        local numAchievements
-        if ArmoryAchievementFrame.selected == "achievements" then
-            numAchievements = Armory:GetNumAchievements()
-        else
-            numAchievements = Armory:GetNumStatistics()
-        end
-        for i = 1, numAchievements do
-            local statusbar = _G["ArmoryAchievementBar"..i.."AchievementBar"]
-
-            if statusbar then
-                U.SkinStatusBar(statusbar)
-
-                _G["ArmoryAchievementBar"..i.."Background"]:SetTexture(nil)
-                _G["ArmoryAchievementBar"..i.."AchievementBarHighlight1"]:SetTexture(nil)
-                _G["ArmoryAchievementBar"..i.."AchievementBarHighlight2"]:SetTexture(nil)
-                _G["ArmoryAchievementBar"..i.."AchievementBarLeftTexture"]:SetTexture(nil)
-                _G["ArmoryAchievementBar"..i.."AchievementBarRightTexture"]:SetTexture(nil)
-            end
-        end
-    end)
+    for i = 1, NUM_ACHIEVEMENTS_DISPLAYED do
+        local bar = "ArmoryAchievementBar"..i
+        U.SkinStatusBar(_G[bar.."AchievementBar"])
+        _G[bar.."Background"]:SetTexture(nil)
+        _G[bar.."AchievementBarHighlight1"]:SetTexture(nil)
+        _G[bar.."AchievementBarHighlight2"]:SetTexture(nil)
+        _G[bar.."AchievementBarLeftTexture"]:SetTexture(nil)
+        _G[bar.."AchievementBarRightTexture"]:SetTexture(nil)
+    end
 
     hooksecurefunc("ArmoryAchievementFrame_Update", function()
-        local offset = FauxScrollFrame_GetOffset(ArmoryAchievementListScrollFrame)
-        local numAchievements, isHeader
-        if ArmoryAchievementFrame.selected == "achievements" then
-            numAchievements = Armory:GetNumAchievements()
-        else
-            numAchievements = Armory:GetNumStatistics()
-        end
-
-        for i = 1, NUM_ACHIEVEMENTS_DISPLAYED do
-            local index = offset + i
-            local button = _G["ArmoryAchievementBar"..i.."ExpandOrCollapseButton"]
-            if index <= numAchievements then
-                if ArmoryAchievementFrame.selected == "achievements" then
-                    isHeader = select(3, Armory:GetAchievementInfo(index))
-                else
-                    isHeader = select(3, Armory:GetStatisticInfo(index))
-                end
-                if isHeader then
-                    U.SkinPlusMinButton(button)
-                end
-            end
-        end
         U.SkinPlusMinButton(ArmoryAchievementCollapseAllButton)
     end)
-end
-
-local function SkinArtifacts()
-    ArmoryArtifactFrame:StripTextures()
-    ArmoryArtifactFrame:CreateBackdrop("Transparent")
-    ArmoryArtifactFrame.BorderFrame:StripTextures()
-    U.SkinCloseButton(ArmoryArtifactFrame.CloseButton)
-
-    ArmoryArtifactFrame.ForgeBadgeFrame.ItemIcon:Hide()
-    ArmoryArtifactFrame.ForgeBadgeFrame.ForgeLevelBackground:ClearAllPoints()
-    ArmoryArtifactFrame.ForgeBadgeFrame.ForgeLevelBackground:SetPoint("TOPLEFT", ArmoryArtifactFrame)
 end
 
 local function SkinFind()
@@ -2109,7 +1583,7 @@ local function SkinFind()
     ArmoryFindFrameScrollFrame:Height(206)
 
     ArmoryFindFrameColumnHeader1:Point("TOPLEFT", 6, -58)
-    WhoFrameColumn_SetWidth(ArmoryFindFrameColumnHeader2, 84)
+    ArmoryFindFrameColumn_SetWidth(ArmoryFindFrameColumnHeader2, 84)
     for i = 1, 3 do
         _G["ArmoryFindFrameColumnHeader"..i]:StripTextures()
     end
@@ -2121,7 +1595,7 @@ local function SkinFind()
     ArmoryFindFrameButton1:Point("TOPLEFT", 3, -83)
     ArmoryFindFrameTotals:Point("BOTTOM", 0, 110)
 
-    local detailBackdrop = CreateFrame("Frame", nil, ArmoryFindFrame, U.IsRetail and "BackdropTemplate" or nil)
+    local detailBackdrop = CreateFrame("Frame", nil, ArmoryFindFrame, "BackdropTemplate")
     detailBackdrop:SetTemplate("Transparent")
     detailBackdrop:Point("TOPLEFT", ArmoryFindFrame, "TOPLEFT", 10, -298)
     detailBackdrop:Point("BOTTOMRIGHT", ArmoryFindFrame, "BOTTOMRIGHT", -10, 40)
@@ -2203,14 +1677,12 @@ local function SkinQTips()
         if name:sub(1, 6) == "Armory" then
             for key, tooltip in Armory.qtip:IterateTooltips() do
                 if key == name then
-                    if not U.IsClassic then
-                        tooltip:SetScript("OnShow", function(self)
-                            U.SkinTooltip(self)
-                            if self.slider then
-                                U.SkinSliderFrame(self.slider)
-                            end
-                        end)
-                    end
+                    tooltip:SetScript("OnShow", function(self)
+                        U.SkinTooltip(self)
+                        if self.slider then
+                            U.SkinSliderFrame(self.slider)
+                        end
+                    end)
                     hooksecurefunc(tooltip, "SetCell", function(self, index, column, value, provider)
                         if self.inhook then return end
                         self.inhook = true
@@ -2249,10 +1721,9 @@ do
     SkinTradeSkill()
     SkinFind()
     SkinLookup()
-    if U.IsRetail then
+    if U.IsMainline then
         SkinAchievements()
         SkinOverlay()
         SkinGearSet()
-        SkinArtifacts()
     end
 end

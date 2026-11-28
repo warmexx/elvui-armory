@@ -1,6 +1,4 @@
 local U = select(2, ...)
-local s = U.s
-local c = U.c
 
 local GUILDBANK_LINES_DISPLAYED = 20
 
@@ -8,20 +6,7 @@ local NUM_SLOTS_PER_GUILDBANK_GROUP = 14
 local NUM_GUILDBANK_COLUMNS = 7
 
 local function SkinOptions()
-    local checkBoxes = {
-        ArmoryOptionsGuildBankPanelUniItemCountColor or ArmoryOptionsGuildBankPanel.UniItemCountColor,
-        ArmoryOptionsGuildBankPanelMyGuildItemCount or ArmoryOptionsGuildBankPanel.MyGuildItemCount,
-        ArmoryOptionsGuildBankPanelPersonalGuildItemCount or ArmoryOptionsGuildBankPanel.PersonalGuildItemCount,
-        ArmoryOptionsGuildBankPanelGlobalItemCount or ArmoryOptionsGuildBankPanel.GlobalItemCount,
-        ArmoryOptionsGuildBankPanelCrossFactionItemCount or ArmoryOptionsGuildBankPanel.CrossFactionItemCount,
-        ArmoryOptionsGuildBankPanelIncludeInFind or ArmoryOptionsGuildBankPanel.IncludeInFind,
-        ArmoryOptionsGuildBankPanelIntegrate or ArmoryOptionsGuildBankPanel.Integrate,
-        ArmoryOptionsGuildBankPanelShowItemCountCheck or ArmoryOptionsGuildBankPanel.ShowItemCount
-    }
-
-    for _, checkbox in ipairs(checkBoxes) do
-        U.SkinCheckBox(checkbox)
-    end
+    U.SkinOptionsPanel(ArmoryOptionsGuildBankPanel)
 end
 
 local function SkinInventory()
@@ -42,12 +27,6 @@ local function SkinInventory()
         end
         U.SkinPlusMinButton(ArmoryInventoryCollapseAllButton)
     end)
-
-    U.SkinTab(ArmoryInventoryFrameTab4)
-    if U.IsRetail then
-        ArmoryInventoryFrameTab4:ClearAllPoints()
-        ArmoryInventoryFrameTab4:Point("LEFT", ArmoryInventoryFrameTab3, "RIGHT", -5, 0)
-    end
 end
 
 local function SkinListGuildBank()
@@ -55,31 +34,10 @@ local function SkinListGuildBank()
 
     ArmoryListGuildBankFrameMessage:Point("TOP", 0, -120)
 
-    local kill = {
-        "EmblemBackgroundUL",
-        "EmblemBackgroundUR",
-        "EmblemBackgroundBL",
-        "EmblemBackgroundBR",
-        "EmblemUL",
-        "EmblemUR",
-        "EmblemBL",
-        "EmblemBR",
-    }
-
-    for i, name in ipairs(kill) do
-        if _G["ArmoryListGuildBankFrame"..name] then
-            _G["ArmoryListGuildBankFrame"..name]:Kill()
-        end
-    end
-
     ArmoryListGuildBankFrameTab1:ClearAllPoints()
     ArmoryListGuildBankFrameTab1:Point("TOPLEFT", ArmoryListGuildBankFrame, "BOTTOMLEFT", 10, 2)
-    if U.IsRetail then
-        ArmoryListGuildBankFrameTab2:ClearAllPoints()
-        ArmoryListGuildBankFrameTab2:Point("LEFT", ArmoryListGuildBankFrameTab1, "RIGHT", -5, 0)
-    end
-    U.SkinTab(ArmoryListGuildBankFrameTab1)
-    U.SkinTab(ArmoryListGuildBankFrameTab2)
+    U.SkinTabs(ArmoryListGuildBankFrame)
+    U.SpaceTabs(ArmoryListGuildBankFrame)
 
     ArmoryListGuildBankFrameMoneyBackgroundFrame:StripTextures()
     ArmoryListGuildBankFrameMoneyBackgroundFrame:SetWidth(150)
@@ -106,10 +64,10 @@ local function SkinListGuildBank()
             self.searchBox = true
         end
         ArmoryGuildBankFrameEditBox:ClearAllPoints()
-        ArmoryGuildBankFrameEditBox:Point("TOPLEFT", 8, -35)
+        ArmoryGuildBankFrameEditBox:Point("TOPLEFT", 11, -35)
 
         ArmoryGuildBankFilterDropDown:ClearAllPoints()
-        ArmoryGuildBankFilterDropDown:Point("TOPRIGHT", ArmoryListGuildBankFrameMoneyBackgroundFrame, "BOTTOMRIGHT",  40, 0)
+        ArmoryGuildBankFilterDropDown:Point("TOPRIGHT", 0, -56)
 
         ArmoryGuildBankNameDropDown:ClearAllPoints()
         ArmoryGuildBankNameDropDown:Point("TOPLEFT", -13, -56)
@@ -139,12 +97,8 @@ local function SkinIconGuildBank()
 
     ArmoryIconGuildBankFrameTab1:ClearAllPoints()
     ArmoryIconGuildBankFrameTab1:Point("TOPLEFT", ArmoryIconGuildBankFrame, "BOTTOMLEFT", 10, 2)
-    if U.IsRetail then
-        ArmoryIconGuildBankFrameTab2:ClearAllPoints()
-        ArmoryIconGuildBankFrameTab2:Point("LEFT", ArmoryIconGuildBankFrameTab1, "RIGHT", -5, 0)
-    end
-    U.SkinTab(ArmoryIconGuildBankFrameTab1)
-    U.SkinTab(ArmoryIconGuildBankFrameTab2)
+    U.SkinTabs(ArmoryIconGuildBankFrame)
+    U.SpaceTabs(ArmoryIconGuildBankFrame)
 
     for i = 1, NUM_GUILDBANK_COLUMNS do
         _G["ArmoryIconGuildBankColumn"..i]:StripTextures()
@@ -161,8 +115,8 @@ local function SkinIconGuildBank()
 
         button:StripTextures()
         button:StyleButton(true)
-		button:CreateBackdrop(nil, true)
-		button.backdrop:SetAllPoints()
+        button:CreateBackdrop(nil, true)
+        button.backdrop:SetAllPoints()
 
         texture:SetInside()
         texture:SetTexCoord(unpack(U.TexCoords))
@@ -178,10 +132,10 @@ local function SkinIconGuildBank()
             self.searchBox = true
         end
         ArmoryGuildBankFrameEditBox:ClearAllPoints()
-        ArmoryGuildBankFrameEditBox:Point("TOPLEFT", 8, -40)
+        ArmoryGuildBankFrameEditBox:Point("TOPLEFT", 11, -40)
 
         ArmoryGuildBankFilterDropDown:ClearAllPoints()
-        ArmoryGuildBankFilterDropDown:Point("TOPRIGHT", 33, -35)
+        ArmoryGuildBankFilterDropDown:Point("TOPRIGHT", 0, -35)
 
         ArmoryGuildBankNameDropDown:ClearAllPoints()
         ArmoryGuildBankNameDropDown:Point("TOPLEFT", -13, -3)
@@ -194,10 +148,7 @@ local function SkinGuildBank()
 
     ArmoryGuildBankFrameDeleteButton:Kill()
     U.SkinDropDownBox(ArmoryGuildBankNameDropDown, 160)
-
-    ArmoryGuildBankFilterDropDownText:ClearAllPoints()
-    ArmoryGuildBankFilterDropDownText:Point("RIGHT", ArmoryGuildBankFilterDropDown, "RIGHT", 0, 0)
-    ArmoryDropDownMenu_JustifyText(ArmoryGuildBankFilterDropDown, "RIGHT")
+    U.SkinDropDownBox(ArmoryGuildBankFilterDropDown, 150)
 
     SkinListGuildBank()
     SkinIconGuildBank()

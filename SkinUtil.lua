@@ -1,75 +1,76 @@
 local AddOnName, U = ...
-local s, c
 
-local GetItemQualityColor = C_Item.GetItemQualityColor or GetItemQualityColor;
+local E = unpack(ElvUI)
+local S = E:GetModule("Skins")
 
-U.IsRetail = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE
-U.IsClassic = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC
-U.IsBCC = WOW_PROJECT_ID == WOW_PROJECT_BURNING_CRUSADE_CLASSIC
+local GetItemQualityColor = C_Item.GetItemQualityColor or GetItemQualityColor
+
+U.IsMainline = Armory.isMainline
+U.IsRetail = Armory.isMainline and not Armory.isForever
+U.IsForever = Armory.isForever
+U.IsClassic = Armory.isClassic
+U.IsVanilla = Armory.isVanilla
+U.IsTBC = Armory.isTBC
 
 U.TexCoords = { 0.1, 0.9, 0.1, 0.9 }
 
-if ElvUI then
-    local E, L, V, P, G, DF = unpack(ElvUI)
-    local S = E:GetModule("Skins")
-    U.s = S
-    U.c = E
-    U.ccolor = E.myclass
-    s = S
-    c = E
+U.s = S
+U.c = E
 
-    E.Libs.EP:RegisterPlugin(AddOnName)
-else
-    local T, C, L, G = unpack(Tukui)
-    U.s = T
-    U.c = C
-    U.ccolor = T.myclass
-    s = T
-    c = C
+E.Libs.EP:RegisterPlugin(AddOnName)
+
+local function BorderColor()
+    return unpack(E.media.bordercolor)
 end
 
 function U.SkinButton(self, strip)
-    if ElvUI then
-        s:HandleButton(self, strip)
-    else
-        s.SkinButton(self, strip)
-    end
+    S:HandleButton(self, strip)
 end
 
 function U.SkinScrollBar(self)
-    if ElvUI then
-        s:HandleScrollBar(self)
-    else
-        s.SkinScrollBar(self)
-    end
+    S:HandleScrollBar(self)
 end
 
 function U.SkinTab(self)
-    if ElvUI then
-        s:HandleTab(self)
-    else
-        s.SkinTab(self)
+    S:HandleTab(self)
+end
+
+function U.SkinTabs(frame)
+    local i = 1
+    while _G[frame:GetName().."Tab"..i] do
+        U.SkinTab(_G[frame:GetName().."Tab"..i])
+        i = i + 1
     end
+end
+
+-- Armory anchors its tabs again when a frame is shown; ElvUI's tabs need less overlap
+function U.SpaceTabs(frame)
+    local function Space()
+        local i = 2
+        while _G[frame:GetName().."Tab"..i] do
+            local tab = _G[frame:GetName().."Tab"..i]
+            local point, relativeTo, relativePoint, _, y = tab:GetPoint()
+            if point == "LEFT" then
+                tab:SetPoint(point, relativeTo, relativePoint, -5, y)
+            end
+            i = i + 1
+        end
+    end
+    Space()
+    frame:HookScript("OnShow", Space)
 end
 
 function U.SkinIcon(self, backdrop)
-    if ElvUI then
-        s:HandleIcon(self, backdrop)
-    end
+    S:HandleIcon(self, backdrop)
 end
 
-function U.SkinNextPrevButton(self, horizonal)
-    if ElvUI then
-        s:HandleNextPrevButton(self)
-    elseif s.SkinNextPrevButton then
-        s.SkinNextPrevButton(self, horizonal)
-    elseif s.SkinArrowButton then
-        s.SkinArrowButton(self, not horizonal)
-    end
+function U.SkinNextPrevButton(self)
+    S:HandleNextPrevButton(self)
 end
 
 function U.SkinPlusMinButton(self, texture)
     local tex = self.GetNormalTexture and self:GetNormalTexture() or self
+    if not tex then return end
     if not texture then
         texture = tex:GetTexture()
     end
@@ -88,111 +89,76 @@ function U.SkinPlusMinButton(self, texture)
     tex:SetTexCoord(0, 1, 0, 1)
 
     if strfind(texture, "MinusButton") then
-        tex:SetTexture(c.Media.Textures.MinusButton)
+        tex:SetTexture(E.Media.Textures.MinusButton)
     elseif strfind(texture, "PlusButton") then
-        tex:SetTexture(c.Media.Textures.PlusButton)
+        tex:SetTexture(E.Media.Textures.PlusButton)
     else
         tex:SetTexture()
     end
 end
 
 function U.SkinEditBox(self)
-    if ElvUI then
-        s:HandleEditBox(self)
-    else
-        for i = 1, self:GetNumRegions() do
-            local region = select(i, self:GetRegions())
-            if region and region:GetObjectType() == "Texture" and region ~= self.searchIcon then
-                region:SetTexture(nil)
-            end
-        end
-        s.SkinEditBox(self)
-    end
+    S:HandleEditBox(self)
 end
 
 function U.SkinDropDownBox(self, width)
-    if ElvUI then
-        s:HandleDropDownBox(self, width, nil, true)
-    else
-        s.SkinDropDown(self, width)
-    end
+    S:HandleDropDownBox(self, width, nil, true)
 end
 
 function U.SkinCheckBox(self)
-    if ElvUI then
-        s:HandleCheckBox(self)
-    else
-        s.SkinCheckBox(self)
-    end
+    S:HandleCheckBox(self)
 end
 
 function U.SkinCloseButton(self)
-    if ElvUI then
-        s:HandleCloseButton(self)
-    else
-        s.SkinCloseButton(self)
-    end
+    S:HandleCloseButton(self)
 end
 
-function U.SkinSliderFrame(self, height)
-    if ElvUI then
-        s:HandleSliderFrame(self)
-    elseif s.SkinSlideBar then
-        s.SkinSlideBar(self, height)
-    end
+function U.SkinSliderFrame(self)
+    S:HandleSliderFrame(self)
 end
 
 function U.SkinFrame(self)
     self:StripTextures(true)
-    if U.IsRetail then
-        self:CreateBackdrop("Transparent")
-    else
-        self:SetTemplate("Transparent")
-    end
+    self:CreateBackdrop("Transparent")
 end
 
 function U.SkinTooltip(self)
-    if U.IsRetail then
-        if not self.backdrop then self:CreateBackdrop() end
-        self.NineSlice:SetTemplate("Transparent")
-    else
-        self:SetTemplate("Transparent", nil, true)
-    end
+    if self.NineSlice then self.NineSlice:SetAlpha(0) end
+    self:SetTemplate("Transparent")
 end
 
 function U.SkinStatusBar(self)
     self:StripTextures(true)
     self:CreateBackdrop()
-    if c.media then
-        self:SetStatusBarTexture(c.media.normTex)
-    elseif c.Medias then
-        self:SetStatusBarTexture(c.Medias.Normal)
-    end
+    self:SetStatusBarTexture(E.media.normTex)
+end
+
+-- Forever resets the tex coords of an item button's icon whenever its texture is set
+function U.KeepIconCrop(icon)
+    if not U.IsForever or icon.keepCrop then return end
+    icon.keepCrop = true
+    hooksecurefunc(icon, "SetTexCoord", function(self, l, r, t, b)
+        local left, right, top, bottom = unpack(U.TexCoords)
+        if l ~= left or r ~= right or t ~= top or b ~= bottom then
+            self:SetTexCoord(left, right, top, bottom)
+        end
+    end)
 end
 
 function U.SkinItemButton(button, icon)
     button:StripTextures()
     button:StyleButton()
-    if U.IsRetail then
-        button:CreateBackdrop()
-    else
-        button:SetTemplate("Default", true)
-    end
+    button:CreateBackdrop()
     icon:SetTexCoord(unpack(U.TexCoords))
     icon:SetInside()
+    U.KeepIconCrop(icon)
 
     hooksecurefunc(button.IconBorder, "SetVertexColor", function(self, r, g, b)
-        local backdrop = U.IsRetail and self:GetParent().backdrop or self:GetParent()
-        backdrop:SetBackdropBorderColor(r, g, b)
+        self:GetParent().backdrop:SetBackdropBorderColor(r, g, b)
         self:SetTexture("")
     end)
     hooksecurefunc(button.IconBorder, "Hide", function(self)
-        local backdrop = U.IsRetail and self:GetParent().backdrop or self:GetParent()
-        if c.media then
-            backdrop:SetBackdropBorderColor(unpack(c.media.bordercolor))
-        elseif c.Medias then
-            backdrop:SetBackdropBorderColor(unpack(c.Medias.BorderColor))
-        end
+        self:GetParent().backdrop:SetBackdropBorderColor(BorderColor())
     end)
 end
 
@@ -253,15 +219,13 @@ function U.SkinInventoryButton(button)
 end
 
 function U.ColorItemBorder(object, quality)
-    local backdrop = U.IsRetail and object.backdrop or object
+    local backdrop = object.backdrop or object
     if not backdrop.SetBackdropBorderColor then return end
     if quality and quality > 1 then
         local r, g, b = GetItemQualityColor(quality)
         backdrop:SetBackdropBorderColor(r, g, b)
-    elseif c.media then
-        backdrop:SetBackdropBorderColor(unpack(c.media.bordercolor))
-    elseif c.Medias then
-        backdrop:SetBackdropBorderColor(unpack(c.Medias.BorderColor))
+    else
+        backdrop:SetBackdropBorderColor(BorderColor())
     end
 end
 
@@ -278,7 +242,7 @@ function U.SkinSearchBox(editBox, width)
 end
 
 function U.SkinArmoryFrame(frame, isSideFrame)
-    local closeButton = _G[frame:GetName().."CloseButton"] or _G[frame:GetName():gsub("Frame", "CloseButton")]
+    local closeButton = _G[frame:GetName().."CloseButton"] or _G[frame:GetName():gsub("Frame", "CloseButton")] or frame.CloseButton
     local title = _G[frame:GetName().."TitleText"] or _G[frame:GetName():gsub("Frame", "TitleText")] or frame.TitleText
     U.SkinCloseButton(closeButton)
     U.SkinFrame(frame)
@@ -293,7 +257,35 @@ function U.SkinArmoryFrame(frame, isSideFrame)
 end
 
 function U.HandleButtonHighlight(button, r, g, b)
-    if ElvUI then
-        s:HandleButtonHighlight(button, r, g, b)
+    S:HandleButtonHighlight(button, r, g, b)
+end
+
+local function SkinOptionDropDownBox(f)
+    local point, relativeTo, relativePoint, x, y = f.Label:GetPoint()
+    f.Label:ClearAllPoints()
+    f.Label:SetPoint(point, relativeTo, relativePoint, x + 8, y)
+    U.SkinDropDownBox(f)
+end
+
+function U.SkinOptionsPanel(panel)
+    for _, child in ipairs({ panel:GetChildren() }) do
+        local objectType = child:GetObjectType()
+        if objectType == "CheckButton" then
+            U.SkinCheckBox(child)
+        elseif objectType == "Slider" then
+            U.SkinSliderFrame(child)
+        elseif objectType == "EditBox" then
+            U.SkinEditBox(child)
+            child:Height(child:GetHeight() - 5)
+        elseif objectType == "Button" then
+            U.SkinButton(child)
+        elseif objectType == "Frame" then
+            local name = child:GetName()
+            if child.Label and name and _G[name.."Button"] then
+                SkinOptionDropDownBox(child)
+            elseif not child.Swatch then
+                U.SkinOptionsPanel(child)
+            end
+        end
     end
 end

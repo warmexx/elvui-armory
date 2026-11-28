@@ -1,18 +1,21 @@
-## Interface: 120001
-#@version-retail@
+## Interface: 120105, 16001, 11509, 20506
 ## Title: |cff1784d1ElvUI|r Armory
-#@end-version-retail@
-## Interface-Classic: 11508
-#@version-classic@
-## Title: |cff1784d1ElvUI|r |cfd9b9b9bClassic|r Armory
-#@end-version-classic@
-## Interface-BCC: 20505
-#@version-bcc@
-## Title: |cff1784d1ElvUI TBC|r Armory
-#@end-version-bcc@
 ## Version: @project-version@
 ## Author: Warmexx [Neighbours]
-## Dependencies: ElvUI, Armory
+## RequiredDeps: ElvUI, Armory
+## OptionalDeps: ArmoryGuildBank
+## IconTexture: Interface\AddOns\Armory\Artwork\Logo
+## Category-enUS: UI Overhaul
+## Category-deDE: UI-Überholung
+## Category-esES: Renovación de la UI
+## Category-esMX: Renovación de la UI
+## Category-itIT: Revisione dell'UI
+## Category-frFR: Révision de l'UI
+## Category-ptBR: Renovação da UI
+## Category-ruRU: Переработка интерфейса
+## Category-koKR: UI 개편
+## Category-zhCN: UI重构
+## Category-zhTW: UI重構
 ## X-Date: @project-date-iso@
 ## X-Donate: PayPal:warmexx AT wow-neighbours DOT com
 ## X-Website: https://github.com/warmexx/elvui-armory
@@ -22,6 +25,4 @@
 
 SkinUtil.lua
 Armory.lua
-#@non-version-classic@
-ArmoryGuildBank.lua
-#@end-non-version-classic@
+ArmoryGuildBank.lua [AllowLoadGameType mainline, tbc]
