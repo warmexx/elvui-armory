@@ -567,6 +567,7 @@ local function SkinPets()
         ArmoryPetFramePetInfo:Point("TOPLEFT", 20, -40)
         ArmoryPetFrameSelectedPetIcon:Size(36, 36)
         ArmoryPetFrameSelectedPetIcon:SetTexCoord(unpack(U.TexCoords))
+        U.KeepIconCrop(ArmoryPetFrameSelectedPetIcon)
         ArmoryPetFrameIconBorder:Kill()
         CreateBackdrop(ArmoryPetFramePetInfo, "Default", true):SetOutside(ArmoryPetFrameSelectedPetIcon)
 
@@ -591,6 +592,7 @@ local function SkinPets()
         backdrop:SetOutside(ArmoryPetSpecFrame.specIcon)
         ArmoryPetSpecFrame.specIcon:SetTexCoord(unpack(U.TexCoords))
         ArmoryPetSpecFrame.specIcon:SetParent(backdrop)
+        ArmoryPetSpecFrame.specIcon.squareIcon = true
 
         for i = 1, NUM_PET_ABILITIES do
             local button = _G["ArmoryPetAbility"..i]
@@ -598,7 +600,16 @@ local function SkinPets()
             CreateBackdrop(button, "Default"):SetOutside(button.icon)
             button.icon:SetDrawLayer("ARTWORK")
             button.icon:SetTexCoord(unpack(U.TexCoords))
+            button.icon.squareIcon = true
         end
+
+        -- Armory masks the spec and ability icons into circles; keep them square inside their backdrops
+        hooksecurefunc(Armory, "SetPortraitToTexture", function(_, texture)
+            if texture.squareIcon then
+                texture:SetMask("")
+                texture:SetTexCoord(unpack(U.TexCoords))
+            end
+        end)
     else
         ArmoryPetFrame:StripTextures()
 

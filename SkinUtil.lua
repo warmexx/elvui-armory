@@ -133,15 +133,19 @@ function U.SkinStatusBar(self)
     self:SetStatusBarTexture(E.media.normTex)
 end
 
--- Forever resets the tex coords of an item button's icon whenever its texture is set
+-- Modern clients can reset the tex coords of an item button's icon whenever its texture is set,
+-- so put the crop back after either call
 function U.KeepIconCrop(icon)
-    if not U.IsForever or icon.keepCrop then return end
+    if icon.keepCrop then return end
     icon.keepCrop = true
+    local left, right, top, bottom = unpack(U.TexCoords)
     hooksecurefunc(icon, "SetTexCoord", function(self, l, r, t, b)
-        local left, right, top, bottom = unpack(U.TexCoords)
         if l ~= left or r ~= right or t ~= top or b ~= bottom then
             self:SetTexCoord(left, right, top, bottom)
         end
+    end)
+    hooksecurefunc(icon, "SetTexture", function(self)
+        self:SetTexCoord(left, right, top, bottom)
     end)
 end
 
